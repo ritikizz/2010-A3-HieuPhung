@@ -2352,6 +2352,16 @@
             </div>
 
             <div class="form-group" style="padding-top:12px;border-top:2px dashed rgba(18,18,18,0.2);">
+              <label for="securityWorkerUrlInput">URL Cloudflare Worker (báo tin nhắn Telegram &amp; xác thực PIN)</label>
+              <input type="url" id="securityWorkerUrlInput" class="text-input" placeholder="Ví dụ: https://kyuc-a3-proxy.tenban.workers.dev" />
+              <div class="url-toolbar-row">
+                <span class="form-hint" style="margin-top:0;">Lưu thẳng trên Firebase nên cập nhật file HTML mới cũng không bị mất link Worker.</span>
+                <button type="button" class="mini-btn info" id="testTelegramBtn">Gửi thử &amp; Kiểm tra lỗi Telegram</button>
+              </div>
+              <div class="status-banner" id="telegramTestStatus" style="text-align:left;margin-top:8px;"></div>
+            </div>
+
+            <div class="form-group" style="padding-top:12px;border-top:2px dashed rgba(18,18,18,0.2);">
               <label for="cloudinaryCloudNameInput">Cloudinary Cloud Name (upload ảnh &amp; video trực tiếp)</label>
               <input type="text" id="cloudinaryCloudNameInput" class="text-input" placeholder="Ví dụ: dxxxxxxxx" />
             </div>
@@ -2381,8 +2391,8 @@
 
     // ===== CẤU HÌNH BẢO MẬT (CLOUDFLARE WORKER PROXY) =====
     // Không bao giờ dán TG_BOT_TOKEN vào file HTML công khai!
-    // Sau khi deploy file cloudflare-worker.js, dán URL Worker của bạn vào dòng dưới:
-    // Ví dụ: const SECURITY_WORKER_URL = "https://kyuc-a3-proxy.ldnb171.workers.dev";
+    // Bạn có thể dán URL Worker vào dòng dưới HOẶC nhập trực tiếp trong Quản trị -> Tab Cài đặt trên web:
+    // Ví dụ: const SECURITY_WORKER_URL = "https://kyuc-a3-proxy.yourname.workers.dev";
     const SECURITY_WORKER_URL = "";
 
     // ===== CẤU HÌNH FIREBASE =====
@@ -2439,14 +2449,25 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    function getWorkerEndpoint(path) {
-      const base = (SECURITY_WORKER_URL || "").trim().replace(/\/+$/, "");
+    function normalizeWorkerBaseUrl(rawUrl) {
+      return String(rawUrl || "")
+        .trim()
+        .replace(/\/api\/(telegram|verify-pin|verify-token|sign-share)\/?$/i, "")
+        .replace(/\/+$/, "");
+    }
+
+    function getWorkerEndpoint(path, overrideBase = "") {
+      const configuredUrl = overrideBase || (typeof appSettings === "object" && appSettings?.securityWorkerUrl) || SECURITY_WORKER_URL || "";
+      const base = normalizeWorkerBaseUrl(configuredUrl);
       return base ? `${base}${path}` : "";
     }
 
-    async function sendTelegramNotify(htmlText) {
-      const endpoint = getWorkerEndpoint("/api/telegram");
-      if (!endpoint) return;
+    async function sendTelegramNotify(htmlText, overrideWorkerBase = "") {
+      const endpoint = getWorkerEndpoint("/api/telegram", overrideWorkerBase);
+      if (!endpoint) {
+        console.warn("[Telegram] Bỏ qua gửi thông báo vì chưa cấu hình URL Cloudflare Worker (SECURITY_WORKER_URL / Tab Cài đặt).");
+        return { ok: false, reason: "missing_worker_url", message: "Chưa nhập URL Cloudflare Worker trong Tab Cài đặt (hoặc biến SECURITY_WORKER_URL trong code)." };
+      }
       const headers = { "Content-Type": "application/json" };
       try {
         if (isAdmin && auth.currentUser) {
@@ -2454,14 +2475,26 @@
           headers["Authorization"] = `Bearer ${idToken}`;
         }
       } catch {}
-      fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          text: htmlText,
-          isAdmin: Boolean(isAdmin)
-        })
-      }).catch(() => {});
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            text: htmlText,
+            isAdmin: Boolean(isAdmin)
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          const detail = data.error || `HTTP ${res.status}`;
+          console.error(`[Telegram] Gửi thất bại (${res.status}):`, detail, data);
+          return { ok: false, status: res.status, reason: "api_error", message: detail, data };
+        }
+        return { ok: true, status: res.status };
+      } catch (err) {
+        console.error("[Telegram] Lỗi mạng hoặc bị chặn CORS khi gọi Worker:", err);
+        return { ok: false, reason: "network_or_cors", message: err?.message || "Lỗi kết nối mạng / CORS" };
+      }
     }
 
     // ===== MÃ ĐỊNH DANH & THÔNG TIN HỮU DỤNG (IP, NHÀ MẠNG, KHU VỰC, MÁY) =====
@@ -3529,7 +3562,7 @@
     // ===== TRẠNG THÁI =====
     let appSettings = {
       pinEnabled: false, accessPassword: "", sessionMinutes: 5, maintenanceMode: false, maintenanceNote: "",
-      announcementEnabled: false, announcementText: "", nextPostNumber: 49
+      announcementEnabled: false, announcementText: "", nextPostNumber: 49, securityWorkerUrl: ""
     };
     let adminSettings = {
       accessPassword: "", cloudinaryCloudName: "", cloudinaryUploadPreset: "", imgbbApiKey: ""
@@ -7673,6 +7706,12 @@
       const announcementText = document.getElementById("announcementTextInput").value.trim();
       const maintenanceMode = document.getElementById("maintenanceModeToggle").checked;
       const maintenanceNote = document.getElementById("maintenanceNoteInput").value.trim();
+      const securityWorkerUrlEl = document.getElementById("securityWorkerUrlInput");
+      const rawWorkerUrl = normalizeWorkerBaseUrl(securityWorkerUrlEl.value);
+      if (rawWorkerUrl && !/^https:\/\//i.test(rawWorkerUrl)) {
+        showFieldError(securityWorkerUrlEl, "URL Cloudflare Worker phải bắt đầu bằng https:// (VD: https://kyuc-a3-proxy.xxx.workers.dev)!");
+        return;
+      }
       const cloudinaryCloudName = document.getElementById("cloudinaryCloudNameInput").value.trim();
       const cloudinaryUploadPreset = document.getElementById("cloudinaryUploadPresetInput").value.trim();
       const imgbbApiKey = document.getElementById("imgbbApiKeyInput").value.trim();
@@ -7695,15 +7734,19 @@
       } else if (announcementEnabled && announcementText !== appSettings.announcementText) {
         changes.push(`📢 Sửa nội dung thông báo: "${escapeHtml(announcementText)}"`);
       }
+      if (rawWorkerUrl !== (appSettings.securityWorkerUrl || "")) {
+        changes.push(rawWorkerUrl ? `🤖 Cập nhật URL Worker: <code>${escapeHtml(rawWorkerUrl)}</code>` : "🤖 Xóa URL Worker");
+      }
 
-      const hasWorker = Boolean(getWorkerEndpoint("/api/verify-pin"));
+      const hasWorker = Boolean(rawWorkerUrl || SECURITY_WORKER_URL);
       // Lưu cài đặt công khai vào settings/ (khi có Worker sẽ xóa hẳn accessPassword khỏi nhánh công khai)
       await update(ref(db, "settings"), {
         pinEnabled: Boolean(accessPassword),
         accessPassword: hasWorker ? null : accessPassword,
         sessionMinutes: mins,
         announcementEnabled, announcementText,
-        maintenanceMode, maintenanceNote
+        maintenanceMode, maintenanceNote,
+        securityWorkerUrl: rawWorkerUrl
       });
 
       // Lưu cấu hình bí mật & upload vào nhánh riêng adminSettings/ (chỉ Admin & Worker đọc được)
@@ -7716,7 +7759,71 @@
 
       showToast("Đã lưu cài đặt!");
       if (changes.length > 0) {
-        sendTelegramNotify(`⚙️ <b>Cập nhật cài đặt website</b>\n` + changes.map((c) => `• ${c}`).join("\n"));
+        sendTelegramNotify(`⚙️ <b>Cập nhật cài đặt website</b>\n` + changes.map((c) => `• ${c}`).join("\n"), rawWorkerUrl);
+      }
+    });
+
+    // Nút kiểm tra & chẩn đoán trực tiếp lỗi Bot Telegram ngay trong Tab Cài đặt
+    document.getElementById("testTelegramBtn")?.addEventListener("click", async () => {
+      const statusBox = document.getElementById("telegramTestStatus");
+      const workerInput = document.getElementById("securityWorkerUrlInput");
+      const candidateUrl = normalizeWorkerBaseUrl(workerInput?.value || appSettings.securityWorkerUrl || SECURITY_WORKER_URL || "");
+
+      if (!candidateUrl) {
+        statusBox.className = "status-banner error";
+        statusBox.innerHTML =
+          "❌ <b>Chưa cấu hình URL Cloudflare Worker!</b><br/>" +
+          "Do đã ẩn <code>TG_BOT_TOKEN</code> khỏi file HTML công khai để bảo mật, web gửi tin qua Cloudflare Worker. " +
+          "Hãy tạo Worker theo hướng dẫn rồi dán link <code>https://...workers.dev</code> vào ô trên (hoặc dòng <code>SECURITY_WORKER_URL</code> trong code) rồi bấm <b>Lưu cài đặt</b>.";
+        return;
+      }
+
+      if (!/^https:\/\//i.test(candidateUrl)) {
+        statusBox.className = "status-banner error";
+        statusBox.innerHTML = "❌ URL Worker phải bắt đầu bằng <code>https://</code> (ví dụ: <code>https://kyuc-a3-proxy.xxx.workers.dev</code>).";
+        return;
+      }
+
+      statusBox.className = "status-banner warning";
+      statusBox.textContent = `Đang kiểm tra kết nối tới ${candidateUrl}...`;
+
+      const res = await sendTelegramNotify(
+        `✅ <b>Kiểm tra kết nối Bot Telegram thành công!</b>\n` +
+        `• Thời gian: ${escapeHtml(formatFullDateTime(Date.now()))}\n` +
+        `• Trang: ${escapeHtml(window.location.origin)}`,
+        candidateUrl
+      );
+
+      if (res.ok) {
+        statusBox.className = "status-banner success";
+        statusBox.innerHTML = "✅ <b>Đã gửi tin nhắn thử thành công tới Telegram!</b> Hãy nhớ bấm <b>Lưu cài đặt</b> bên dưới để lưu lại URL Worker này.";
+        return;
+      }
+
+      statusBox.className = "status-banner error";
+      if (res.reason === "network_or_cors") {
+        statusBox.innerHTML =
+          `❌ <b>Không kết nối được Worker hoặc bị chặn CORS!</b><br/>` +
+          `• Kiểm tra lại link Worker có mở được không: <code>${escapeHtml(candidateUrl)}</code><br/>` +
+          `• Trên Cloudflare Worker → Settings → Variables: kiểm tra biến <code>ALLOWED_ORIGIN</code> phải khớp với <code>${escapeHtml(window.location.origin)}</code> (hoặc đặt là <code>*</code> để cho phép mọi nơi).`;
+      } else if (res.status === 403) {
+        statusBox.innerHTML =
+          `❌ <b>Worker từ chối tên miền (Lỗi 403 Forbidden Origin)!</b><br/>` +
+          `• Trên Cloudflare Worker → Settings → Variables: hãy sửa <code>ALLOWED_ORIGIN</code> thành <code>${escapeHtml(window.location.origin)}</code> (không có dấu <code>/</code> ở cuối) hoặc đặt thành <code>*</code>.`;
+      } else if (res.status === 404 || res.status === 405) {
+        statusBox.innerHTML =
+          `❌ <b>Worker báo lỗi ${res.status} (${escapeHtml(res.message)})!</b><br/>` +
+          `• Có thể bạn chưa dán nội dung file <code>cloudflare-worker.js</code> vào mục <b>Edit code → Deploy</b> trên Cloudflare (đang còn code Hello World mặc định).`;
+      } else if (res.status === 500 && /TG_BOT_TOKEN|TG_CHAT_ID|secrets/i.test(res.message)) {
+        statusBox.innerHTML =
+          `❌ <b>Thiếu biến môi trường trên Cloudflare Worker!</b><br/>` +
+          `• Chi tiết: <code>${escapeHtml(res.message)}</code><br/>` +
+          `• Vào Cloudflare Worker → <b>Settings → Variables and Secrets</b> → thêm đủ <code>TG_BOT_TOKEN</code> và <code>TG_CHAT_ID</code> rồi Deploy lại.`;
+      } else {
+        statusBox.innerHTML =
+          `❌ <b>Telegram API từ chối gửi tin (${escapeHtml(res.message)})!</b><br/>` +
+          `• Nếu báo <code>Unauthorized</code> (401): sai hoặc đã revoke <code>TG_BOT_TOKEN</code> trên Worker.<br/>` +
+          `• Nếu báo <code>chat not found</code> (400): sai <code>TG_CHAT_ID</code> hoặc bạn chưa mở bot trên Telegram bấm nút <b>Start (/start)</b>.`;
       }
     });
 
@@ -7829,7 +7936,8 @@
         maintenanceNote: val.maintenanceNote || "",
         announcementEnabled: Boolean(val.announcementEnabled),
         announcementText: val.announcementText || "",
-        nextPostNumber: (typeof val.nextPostNumber === "number" && val.nextPostNumber >= 49) ? val.nextPostNumber : 49
+        nextPostNumber: (typeof val.nextPostNumber === "number" && val.nextPostNumber >= 49) ? val.nextPostNumber : 49,
+        securityWorkerUrl: typeof val.securityWorkerUrl === "string" ? normalizeWorkerBaseUrl(val.securityWorkerUrl) : ""
       };
       if (!adminSettings.accessPassword) {
         document.getElementById("accessPasswordInput").value = appSettings.accessPassword;
@@ -7839,9 +7947,14 @@
       document.getElementById("announcementTextInput").value = appSettings.announcementText;
       document.getElementById("maintenanceModeToggle").checked = appSettings.maintenanceMode;
       document.getElementById("maintenanceNoteInput").value = appSettings.maintenanceNote;
+      const workerUrlInput = document.getElementById("securityWorkerUrlInput");
+      if (workerUrlInput && document.activeElement !== workerUrlInput) {
+        workerUrlInput.value = appSettings.securityWorkerUrl || SECURITY_WORKER_URL || "";
+      }
       settingsReady = true;
       updatePostModePreviewHint();
       evaluateAccess();
+      if (authReady) recordPageVisitOnce();
     });
 
     onValue(ref(db, "banned"), (snap) => {
@@ -7877,7 +7990,7 @@
       if (prevAdmin !== isAdmin && albumOpened) scheduleRenderFeed();
       tryOpenPendingVisit();
       getMyVisitorInfo();
-      recordPageVisitOnce();
+      if (settingsReady) recordPageVisitOnce();
       requestAnimationFrame(fitAllSmartPlaceholders);
     });
 
