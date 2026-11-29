@@ -1947,6 +1947,116 @@
       gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
     }
     .load-more-wrap { text-align: center; margin-top: 12px; }
+
+    /* ===== THANH TẢI ẢNH / VIDEO 2D NEO-BRUTALIST & ẨN CHẤM VIỀN 0x0 KHI ĐANG TẢI ===== */
+    .collage-tile { background: var(--nb-media-bg); }
+    .post-media > img,
+    .post-media > video,
+    .video-poster-wrap,
+    .collage-tile img,
+    .collage-tile video,
+    .grid-tile img,
+    .grid-tile video {
+      transition: opacity 0.18s ease;
+    }
+    .is-media-loading {
+      opacity: 0 !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      min-width: 1px;
+      min-height: 1px;
+    }
+    .nb-media-loader {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      pointer-events: none;
+      background: var(--nb-surface);
+      border: 2.5px solid var(--nb-ink);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--nb-ink);
+      padding: 11px 15px 12px;
+      width: min(236px, calc(100% - 28px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nb-media-loader-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--nb-ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nb-media-loader-head span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nb-media-loader-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: var(--nb-bg);
+      border: 2px solid var(--nb-ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .nb-media-loader-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 46%;
+      background: var(--nb-yellow);
+      border-left: 2px solid var(--nb-ink);
+      border-right: 2px solid var(--nb-ink);
+      border-radius: 999px;
+      will-change: transform;
+      animation: nbMediaBarSlide 1.05s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+    }
+    .nb-media-loader.is-video .nb-media-loader-bar,
+    .lb-spinner.is-video .nb-media-loader-bar {
+      background: var(--nb-cyan);
+    }
+    .nb-media-loader.compact {
+      padding: 6px 9px 7px;
+      border-width: 2px;
+      border-radius: 9px;
+      box-shadow: 2.5px 2.5px 0 var(--nb-ink);
+      width: min(144px, calc(100% - 14px));
+      gap: 5px;
+    }
+    .nb-media-loader.compact .nb-media-loader-head {
+      font-size: 0.69rem;
+      gap: 5px;
+      justify-content: center;
+    }
+    .nb-media-loader.compact .nb-media-loader-track {
+      height: 7px;
+      border-width: 1.5px;
+    }
+    .lb-spinner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 220px;
+      max-width: min(300px, calc(100vw - 32px));
+      padding: 11px 16px 12px;
+      border-radius: 12px;
+    }
+    .lb-spinner.show { display: flex; }
+    @keyframes nbMediaBarSlide {
+      0% { transform: translateX(-115%); }
+      100% { transform: translateX(235%); }
+    }
   </style>
 </head>
 <body>
@@ -5074,6 +5184,93 @@
       return box;
     }
 
+    function getMediaLoaderIcon2D(kind, size = 16) {
+      if (kind === "video") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="3" width="16" height="14" rx="3" fill="#38BDF8" stroke="#121212" stroke-width="2"/><polygon points="8.2,6.8 8.2,13.2 13.8,10" fill="#121212"/></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="3" width="16" height="14" rx="3" fill="#FACC15" stroke="#121212" stroke-width="2"/><circle cx="7" cy="8" r="1.5" fill="#121212"/><path d="M3.5 15L8.2 10.6L11.4 13.4L14.1 11L16.7 15" stroke="#121212" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function createMediaLoaderEl(kind = "image", label = "Đang tải ảnh...", compact = false) {
+      const el = document.createElement("div");
+      el.className = `nb-media-loader${kind === "video" ? " is-video" : ""}${compact ? " compact" : ""}`;
+      const iconSize = compact ? 13 : 16;
+      el.innerHTML = `
+        <div class="nb-media-loader-head">
+          ${getMediaLoaderIcon2D(kind, iconSize)}
+          <span>${escapeHtml(label)}</span>
+        </div>
+        <div class="nb-media-loader-track"><div class="nb-media-loader-bar"></div></div>
+      `;
+      return el;
+    }
+
+    function bindImageWithLoader(container, img, { kind = "image", label = "Đang tải ảnh...", compact = false, showLoader = true, wrapEl = null, fallbackSrc = "", onFatalError = null } = {}) {
+      const targetEl = wrapEl || img;
+      if (img.complete && img.naturalWidth > 0) {
+        targetEl.classList.remove("is-media-loading");
+        return;
+      }
+      targetEl.classList.add("is-media-loading");
+      const loaderEl = showLoader ? createMediaLoaderEl(kind, label, compact) : null;
+      if (loaderEl) container.appendChild(loaderEl);
+
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        targetEl.classList.remove("is-media-loading");
+        if (loaderEl) loaderEl.remove();
+      };
+
+      img.addEventListener("load", finish);
+      img.addEventListener("error", () => {
+        const curAttr = img.getAttribute("src") || "";
+        if (fallbackSrc && img.dataset.fb !== "1" && curAttr !== fallbackSrc && img.src !== fallbackSrc) {
+          img.dataset.fb = "1";
+          img.src = fallbackSrc;
+          return;
+        }
+        finish();
+        if (typeof onFatalError === "function") onFatalError();
+      });
+
+      if (img.complete && img.naturalWidth > 0) finish();
+    }
+
+    function bindVideoWithLoader(container, vid, { label = "Đang tải video...", compact = false, showLoader = true, onFatalError = null } = {}) {
+      if (vid.readyState >= 1) return;
+      vid.classList.add("is-media-loading");
+      const loaderEl = showLoader ? createMediaLoaderEl("video", label, compact) : null;
+      if (loaderEl) container.appendChild(loaderEl);
+
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        vid.classList.remove("is-media-loading");
+        if (loaderEl) loaderEl.remove();
+      };
+
+      vid.addEventListener("loadedmetadata", finish, { once: true });
+      vid.addEventListener("loadeddata", finish, { once: true });
+      vid.addEventListener("canplay", finish, { once: true });
+      vid.addEventListener("error", () => {
+        finish();
+        if (typeof onFatalError === "function") onFatalError();
+      }, { once: true });
+
+      if (vid.readyState >= 1) finish();
+    }
+
+    function bindIframeWithLoader(iframeWrap, iframeEl, label = "Đang tải video...") {
+      const loaderEl = createMediaLoaderEl("video", label, false);
+      iframeWrap.appendChild(loaderEl);
+      const done = () => loaderEl.remove();
+      iframeEl.addEventListener("load", done, { once: true });
+      setTimeout(done, 4500);
+    }
+
     function renderSingleMediaInto(container, item, post, isDetailModal, highlightNum = null) {
       container.innerHTML = "";
       const media = detectMedia(item.url, item.type);
@@ -5093,9 +5290,13 @@
               <div class="play-overlay-btn" title="Phát video">&#9654;</div>
             </div>
           `;
+          const pWrap = container.querySelector(".video-poster-wrap");
           const pImg = container.querySelector("img");
-          pImg.addEventListener("error", () => {
-            if (pImg.dataset.fb !== "1") { pImg.dataset.fb = "1"; pImg.src = poster; }
+          bindImageWithLoader(container, pImg, {
+            kind: "video",
+            label: `Đang tải video #${item.num}...`,
+            wrapEl: pWrap,
+            fallbackSrc: poster
           });
         } else {
           const previewUrl = media.src.includes("#") ? media.src : `${media.src}#t=0.1`;
@@ -5113,6 +5314,15 @@
             if (vid.videoHeight > vid.videoWidth) vid.classList.add("portrait-video");
           });
           container.appendChild(vid);
+          bindVideoWithLoader(container, vid, {
+            label: `Đang tải video #${item.num}...`,
+            onFatalError: () => {
+              container.innerHTML = "";
+              container.appendChild(buildBrokenMediaEl(media.src, `#${item.num}`, () => {
+                renderSingleMediaInto(container, item, post, isDetailModal, highlightNum);
+              }));
+            }
+          });
         }
       } else if (media.type === "iframe") {
         if (poster) {
@@ -5123,13 +5333,20 @@
               <div class="play-overlay-btn" title="Phát video">&#9654;</div>
             </div>
           `;
+          const pWrap = container.querySelector(".video-poster-wrap");
           const pImg = container.querySelector("img");
-          pImg.addEventListener("error", () => {
-            if (pImg.dataset.fb !== "1") { pImg.dataset.fb = "1"; pImg.src = poster; }
+          bindImageWithLoader(container, pImg, {
+            kind: "video",
+            label: `Đang tải video #${item.num}...`,
+            wrapEl: pWrap,
+            fallbackSrc: poster
           });
         } else {
           container.classList.add("is-embed");
           container.innerHTML = `<div class="iframe-wrap${shouldFlash ? " media-search-flash" : ""}"><iframe loading="lazy" src="${escapeHtml(media.src)}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>`;
+          const ifWrap = container.querySelector(".iframe-wrap");
+          const ifEl = container.querySelector("iframe");
+          if (ifWrap && ifEl) bindIframeWithLoader(ifWrap, ifEl, `Đang tải video #${item.num}...`);
         }
       } else {
         const optSrc = getOptimizedImageUrl(media.src, 1000);
@@ -5141,18 +5358,18 @@
         img.dataset.zoomTitle = itemLabel;
         img.dataset.zoomPostId = post.id;
         img.dataset.zoomItemNum = String(item.num);
-        img.addEventListener("error", () => {
-          if (img.dataset.fb !== "1") {
-            img.dataset.fb = "1";
-            img.src = media.src;
-          } else {
+        container.appendChild(img);
+        bindImageWithLoader(container, img, {
+          kind: "image",
+          label: `Đang tải ảnh #${item.num}...`,
+          fallbackSrc: media.src,
+          onFatalError: () => {
             container.innerHTML = "";
             container.appendChild(buildBrokenMediaEl(media.src, `#${item.num}`, () => {
               renderSingleMediaInto(container, item, post, isDetailModal, highlightNum);
             }));
           }
         });
-        container.appendChild(img);
       }
     }
 
@@ -5201,8 +5418,14 @@
             im.src = getOptimizedImageUrl(poster, thumbWidth);
             im.loading = "lazy"; im.decoding = "async";
             im.alt = `#${displayItem.num}`;
-            im.addEventListener("error", () => { if (im.dataset.fb !== "1") { im.dataset.fb = "1"; im.src = poster; } });
             tile.appendChild(im);
+            bindImageWithLoader(tile, im, {
+              kind: "video",
+              label: "Đang tải...",
+              compact: true,
+              showLoader: !isOverflowTile,
+              fallbackSrc: poster
+            });
           } else if (media.type === "video") {
             const previewUrl = media.src.includes("#") ? media.src : `${media.src}#t=0.1`;
             const vd = document.createElement("video");
@@ -5210,6 +5433,11 @@
             if (isDetailModal) vd.src = previewUrl;
             else { vd.dataset.lazyVideoSrc = previewUrl; lazyVideoSrcObserver.observe(vd); }
             tile.appendChild(vd);
+            bindVideoWithLoader(tile, vd, {
+              label: "Đang tải...",
+              compact: true,
+              showLoader: !isOverflowTile
+            });
           } else {
             const ph = document.createElement("div");
             ph.className = "grid-video-placeholder";
@@ -5227,10 +5455,14 @@
           im.src = getOptimizedImageUrl(media.src, thumbWidth);
           im.loading = "lazy"; im.decoding = "async";
           im.alt = `#${displayItem.num}`;
-          im.addEventListener("error", () => {
-            if (im.dataset.fb !== "1") {
-              im.dataset.fb = "1"; im.src = media.src;
-            } else {
+          tile.appendChild(im);
+          bindImageWithLoader(tile, im, {
+            kind: "image",
+            label: "Đang tải...",
+            compact: true,
+            showLoader: !isOverflowTile,
+            fallbackSrc: media.src,
+            onFatalError: () => {
               im.remove();
               const broken = document.createElement("div");
               broken.className = "grid-broken-placeholder";
@@ -5238,7 +5470,6 @@
               tile.insertBefore(broken, tile.firstChild);
             }
           });
-          tile.appendChild(im);
         }
 
         const sttBadge = document.createElement("div");
@@ -5379,8 +5610,13 @@
         if (poster) {
           const img = document.createElement("img");
           img.src = getOptimizedImageUrl(poster, 360); img.loading = "lazy"; img.decoding = "async"; img.alt = titleText;
-          img.addEventListener("error", () => { if (img.dataset.fb !== "1") { img.dataset.fb = "1"; img.src = poster; } });
           tile.appendChild(img);
+          bindImageWithLoader(tile, img, {
+            kind: "video",
+            label: "Đang tải...",
+            compact: true,
+            fallbackSrc: poster
+          });
         } else if (media.type === "video") {
           const previewUrl = media.src.includes("#") ? media.src : `${media.src}#t=0.1`;
           const vid = document.createElement("video");
@@ -5388,6 +5624,7 @@
           vid.dataset.lazyVideoSrc = previewUrl;
           lazyVideoSrcObserver.observe(vid);
           tile.appendChild(vid);
+          bindVideoWithLoader(tile, vid, { label: "Đang tải...", compact: true });
         } else {
           tile.innerHTML = `<div class="grid-video-placeholder"><div style="width:44px;height:44px;border-radius:12px;background:#FACC15;border:2px solid #121212;display:flex;align-items:center;justify-content:center;padding-left:3px;font-size:1.1rem;font-weight:800;">&#9654;</div></div>`;
         }
@@ -5404,10 +5641,13 @@
       } else {
         const img = document.createElement("img");
         img.src = getOptimizedImageUrl(media.src, 360); img.loading = "lazy"; img.decoding = "async"; img.alt = titleText;
-        img.addEventListener("error", () => {
-          if (img.dataset.fb !== "1") {
-            img.dataset.fb = "1"; img.src = media.src;
-          } else {
+        tile.appendChild(img);
+        bindImageWithLoader(tile, img, {
+          kind: "image",
+          label: "Đang tải...",
+          compact: true,
+          fallbackSrc: media.src,
+          onFatalError: () => {
             img.remove();
             const broken = document.createElement("div");
             broken.className = "grid-broken-placeholder";
@@ -5415,7 +5655,6 @@
             tile.insertBefore(broken, tile.firstChild);
           }
         });
-        tile.appendChild(img);
         if (!singleItemOverride && items.length > 1) {
           const mBadge = document.createElement("div");
           mBadge.className = "grid-multi-badge";
@@ -6307,6 +6546,18 @@
       }
     }
 
+    function showLightboxLoader2D(kind, text, isError = false) {
+      if (!lbSpinner) return;
+      lbSpinner.className = `lb-spinner show${kind === "video" ? " is-video" : ""}`;
+      lbSpinner.innerHTML = `
+        <div class="nb-media-loader-head">
+          ${getMediaLoaderIcon2D(kind, 16)}
+          <span>${escapeHtml(text)}</span>
+        </div>
+        ${isError ? "" : `<div class="nb-media-loader-track"><div class="nb-media-loader-bar"></div></div>`}
+      `;
+    }
+
     function renderLightboxAtIndex(idx) {
       if (idx < 0 || idx >= lbGallery.length) return;
       const seq = ++lbRenderSeq;
@@ -6325,7 +6576,6 @@
         lbImg.style.opacity = "0";
         lbImg.src = BLANK_GIF;
         lbImg.style.display = "none";
-        lbSpinner.classList.remove("show");
         lbStage.classList.add("is-video-mode");
         if (lbZoomInBtn) lbZoomInBtn.style.display = "none";
         if (lbZoomOutBtn) lbZoomOutBtn.style.display = "none";
@@ -6333,13 +6583,32 @@
         lbDownloadBtn.style.display = item.mediaType === "video" ? "inline-flex" : "none";
 
         lbMediaHost.classList.add("show");
+        showLightboxLoader2D("video", item.num ? `Đang tải video #${item.num}...` : "Đang tải video...");
         if (item.mediaType === "video") {
           const vid = document.createElement("video");
           vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = "auto";
+          vid.classList.add("is-media-loading");
           vid.src = item.src;
+          const hideVidLoader = () => {
+            if (seq !== lbRenderSeq) return;
+            vid.classList.remove("is-media-loading");
+            lbSpinner.classList.remove("show");
+          };
+          vid.addEventListener("loadedmetadata", hideVidLoader, { once: true });
+          vid.addEventListener("loadeddata", hideVidLoader, { once: true });
+          vid.addEventListener("canplay", hideVidLoader, { once: true });
+          vid.addEventListener("error", () => {
+            if (seq !== lbRenderSeq) return;
+            vid.classList.remove("is-media-loading");
+            showLightboxLoader2D("video", "Không tải được video — bấm Link gốc ↗", true);
+          }, { once: true });
           lbMediaHost.appendChild(vid);
         } else {
           lbMediaHost.innerHTML = `<div class="lb-iframe-box"><iframe src="${escapeHtml(item.src)}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>`;
+          const ifr = lbMediaHost.querySelector("iframe");
+          const hideIfrLoader = () => { if (seq === lbRenderSeq) lbSpinner.classList.remove("show"); };
+          if (ifr) ifr.addEventListener("load", hideIfrLoader, { once: true });
+          setTimeout(hideIfrLoader, 4000);
         }
         preloadLightboxNeighbors(idx);
         return;
@@ -6366,8 +6635,7 @@
       // Xóa ngay bitmap ảnh cũ để không bao giờ bị kẹt hình cũ khi bấm lướt nhanh
       lbImg.style.opacity = "0";
       lbImg.src = BLANK_GIF;
-      if (lbSpinnerText) lbSpinnerText.textContent = item.num ? `Đang tải ảnh #${item.num}...` : "Đang tải ảnh...";
-      lbSpinner.classList.add("show");
+      showLightboxLoader2D("image", item.num ? `Đang tải ảnh #${item.num}...` : "Đang tải ảnh...");
 
       const loader = new Image();
       loader.decoding = "async";
@@ -6385,7 +6653,7 @@
           loader.dataset.fb = "1";
           loader.src = item.src;
         } else {
-          if (lbSpinnerText) lbSpinnerText.textContent = "Không tải được ảnh — bấm Ảnh gốc ↗";
+          showLightboxLoader2D("image", "Không tải được ảnh — bấm Ảnh gốc ↗", true);
         }
       };
       loader.src = targetFast;
@@ -6607,10 +6875,14 @@
             if (vid.videoHeight > vid.videoWidth) vid.classList.add("portrait-video");
           });
           targetContainer.appendChild(vid);
+          bindVideoWithLoader(targetContainer, vid, { label: "Đang tải video..." });
           if (!targetContainer.closest("#postDetailBody")) videoAutoPauseObserver.observe(vid);
         } else {
           if (targetContainer.classList.contains("post-media")) targetContainer.classList.add("is-embed");
           targetContainer.innerHTML = `<div class="iframe-wrap"><iframe src="${escapeHtml(mSrc)}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>`;
+          const ifWrap = targetContainer.querySelector(".iframe-wrap");
+          const ifEl = targetContainer.querySelector("iframe");
+          if (ifWrap && ifEl) bindIframeWithLoader(ifWrap, ifEl, "Đang tải video...");
         }
         return;
       }
