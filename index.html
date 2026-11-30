@@ -2148,24 +2148,45 @@
     }
     .single-media-open-viewer-btn:hover { background: var(--nb-cyan); }
 
-    /* ===== LIGHTBOX KIỂU FACEBOOK TRÊN PC (TRÁI: SÂN KHẤU ẢNH/VIDEO — PHẢI: TIM, BÌNH LUẬN, CHIA SẺ RIÊNG CỦA ẢNH) ===== */
-    .lightbox { flex-direction: row; }
+    /* ===== LIGHTBOX KIỂU FACEBOOK TRÊN PC (TRÁI: SÂN KHẤU ẢNH/VIDEO CÓ NỀN MỜ THẨM MỸ — PHẢI: TIM, BÌNH LUẬN, CHIA SẺ RIÊNG) ===== */
+    .lightbox {
+      flex-direction: row;
+      background: rgba(20, 19, 17, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
     .lb-main-pane {
       position: relative; flex: 1; min-width: 0; height: 100%;
-      display: flex; flex-direction: column; background: #0B0B0D; overflow: hidden;
+      display: flex; flex-direction: column;
+      background: radial-gradient(circle at center, rgba(38, 36, 32, 0.55) 0%, rgba(16, 16, 18, 0.86) 100%);
+      overflow: hidden;
     }
-    .lb-main-pane .lb-top-bar { position: absolute; }
-    .lb-main-pane .lb-nav-btn { position: absolute; }
-    .lb-main-pane .lb-bottom-bar { position: absolute; }
+    .lb-ambient-bg {
+      position: absolute; inset: -36px; z-index: 0;
+      background-position: center; background-size: cover; background-repeat: no-repeat;
+      filter: blur(40px) saturate(1.25) brightness(0.62);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .lb-ambient-bg.active { opacity: 0.58; }
+    .lb-main-pane .lb-stage { z-index: 2; padding: 56px 20px 68px; }
+    .lb-main-pane .lb-img {
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 0 0 2.5px rgba(255, 255, 255, 0.24);
+      background: var(--nb-media-bg);
+    }
+    .lb-main-pane .lb-top-bar { position: absolute; z-index: 2610; }
+    .lb-main-pane .lb-nav-btn { position: absolute; z-index: 2610; }
+    .lb-main-pane .lb-bottom-bar { position: absolute; z-index: 2610; }
     .lb-top-tools {
       display: flex; align-items: center; gap: 8px; flex-shrink: 0;
     }
     .lb-icon-tool-btn {
       background: var(--nb-surface); color: var(--nb-ink);
       border: 2.5px solid var(--nb-ink); border-radius: 10px;
-      height: 40px; padding: 0 11px;
+      width: 42px; height: 42px; padding: 0;
       font-size: 0.82rem; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      display: inline-flex; align-items: center; justify-content: center;
       box-shadow: 3px 3px 0 #000000;
     }
     .lb-icon-tool-btn:hover { background: var(--nb-yellow); }
@@ -2182,10 +2203,12 @@
         display: flex;
       }
       .lightbox.has-side-panel .lb-img {
-        max-width: calc(100vw - 420px);
+        max-width: calc(100vw - 456px);
+        max-height: calc(100vh - 132px);
       }
       .lightbox.has-side-panel.stage-expanded .lb-img {
-        max-width: 96vw;
+        max-width: 92vw;
+        max-height: calc(100vh - 132px);
       }
     }
     @media (max-width: 959px) {
@@ -2252,7 +2275,7 @@
     }
     .lb-side-comment-bar .comment-form { margin-bottom: 0; }
 
-    /* ===== GIAO DIỆN XEM ẢNH BÀI ĐĂNG TRÊN ĐIỆN THOẠI (KIỂU APP FACEBOOK MOBILE) ===== */
+    /* ===== GIAO DIỆN XEM ẢNH BÀI ĐĂNG TRÊN ĐIỆN THOẠI (KIỂU APP FACEBOOK MOBILE — KHÔNG CO ÉP FLEXBOX) ===== */
     .mobile-media-sheet {
       position: fixed; inset: 0; z-index: 2560;
       background: var(--nb-bg);
@@ -2278,9 +2301,11 @@
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
     }
     .mms-scroll {
-      flex: 1; min-height: 0; overflow-y: auto;
-      padding: 12px 10px 40px;
-      display: flex; flex-direction: column; gap: 14px;
+      flex: 1; min-height: 0;
+      display: block;
+      overflow-y: auto; overflow-x: hidden;
+      overflow-anchor: auto;
+      padding: 12px 10px 48px;
       -webkit-overflow-scrolling: touch;
     }
     .mms-post-summary {
@@ -2289,6 +2314,7 @@
       border-radius: 12px;
       box-shadow: 3px 3px 0 var(--nb-ink);
       overflow: hidden;
+      margin-bottom: 14px;
     }
     .mms-post-summary-head {
       padding: 11px 13px 9px;
@@ -2311,9 +2337,10 @@
       border-radius: 12px;
       box-shadow: 3px 3px 0 var(--nb-ink);
       overflow: hidden;
+      margin-bottom: 14px;
     }
     .mms-item-card.highlight {
-      box-shadow: 0 0 0 3px var(--nb-cyan), 4px 4px 0 var(--nb-ink);
+      box-shadow: 0 0 0 3.5px var(--nb-cyan), 4px 4px 0 var(--nb-ink);
     }
     .mms-item-top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -2330,17 +2357,34 @@
     }
     .mms-item-media {
       position: relative;
-      min-height: 200px;
+      width: 100%;
+      min-height: 0;
       background: var(--nb-media-bg);
       display: flex; align-items: center; justify-content: center;
-      padding: 8px;
+      padding: 0;
+    }
+    .mms-item-media.has-nb-loader {
+      min-height: 230px;
+      aspect-ratio: 4 / 3;
+      background: #F5EFE2;
+    }
+    .mms-item-media .nb-media-loader {
+      position: relative;
+      margin: auto;
+      box-shadow: 2.5px 2.5px 0 var(--nb-ink);
     }
     .mms-item-media img,
     .mms-item-media video {
-      max-width: 100%; max-height: 76vh;
-      width: auto; height: auto;
-      display: block; border-radius: 8px;
-      border: 2px solid var(--nb-ink);
+      width: 100%; max-width: 100%;
+      height: auto; max-height: none;
+      display: block; border: none; border-radius: 0;
+      box-shadow: none;
+    }
+    .mms-item-media img.is-media-loading,
+    .mms-item-media video.is-media-loading {
+      position: absolute !important;
+      width: 1px !important; height: 1px !important;
+      opacity: 0 !important;
     }
     .mms-item-caption {
       padding: 8px 12px;
@@ -2348,14 +2392,6 @@
       border-top: 1.5px dashed rgba(18, 18, 18, 0.2);
       white-space: pre-wrap; word-break: break-word;
     }
-    .mms-window-btn {
-      width: 100%; padding: 10px 14px;
-      border-radius: 10px; border: 2px solid var(--nb-ink);
-      background: var(--nb-yellow-soft); color: var(--nb-ink);
-      font-size: 0.84rem; font-weight: 800; cursor: pointer;
-      box-shadow: 2.5px 2.5px 0 var(--nb-ink);
-    }
-    .mms-window-btn:hover { background: var(--nb-yellow); }
 
     /* NGĂN KÉO BÌNH LUẬN RIÊNG TRÊN MOBILE (KHI BẤM NÚT BÌNH LUẬN Ở 1 ẢNH) */
     .mobile-comment-sheet {
@@ -2391,7 +2427,7 @@
     }
     .mcs-foot .comment-form { margin-bottom: 0; }
 
-    /* ===== ADMIN: CHỌN NHIỀU Ở DẠNG LƯỚI (XÓA / ẨN / HIỆN / GỘP BÀI ĐĂNG) ===== */
+    /* ===== ADMIN: CHỌN NHIỀU Ở DẠNG LƯỚI (CHỈ VIỀN XANH RÕ NÉT, KHÔNG Ô VUÔNG TRẮNG CHE ẢNH) ===== */
     .grid-multiselect-btn {
       display: none;
       padding: 6px 12px; border-radius: 999px;
@@ -2420,21 +2456,17 @@
       padding: 4px 10px; border-radius: 8px;
       background: var(--nb-surface); border: 2px solid var(--nb-ink);
     }
-    .grid-tile.select-mode-tile .grid-select-check {
-      position: absolute; top: 7px; right: 7px; z-index: 9;
-      width: 26px; height: 26px; border-radius: 7px;
-      background: var(--nb-surface); border: 2.5px solid var(--nb-ink);
-      box-shadow: 2px 2px 0 var(--nb-ink);
-      display: flex; align-items: center; justify-content: center;
-      pointer-events: none;
-    }
     .grid-tile.is-selected {
-      outline: 3.5px solid var(--nb-cyan);
+      border-color: var(--nb-cyan);
+      box-shadow: 0 0 0 4px var(--nb-cyan), 0 0 0 6.5px var(--nb-ink);
       transform: translate(-2px, -2px);
-      box-shadow: 4px 4px 0 var(--nb-ink);
+      z-index: 5;
     }
-    .grid-tile.is-selected .grid-select-check {
-      background: var(--nb-mint);
+    .grid-tile.is-selected::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: rgba(56, 189, 248, 0.14);
+      pointer-events: none; z-index: 3;
     }
 
     /* ===== ADMIN: CHỈNH SỬA BÀI VIẾT THEO TỪNG VỊ TRÍ (GIỚI HẠN SỐ LƯỢNG GỐC) & BÀI TEST ===== */
@@ -2495,7 +2527,7 @@
       font-size: 0.78rem; color: var(--nb-ink);
     }
 
-    /* MODAL MENU NHANH CHO TỪNG ẢNH/VIDEO LẺ & MODAL XÁC NHẬN 2D */
+    /* MODAL MENU NHANH CHO TỪNG ẢNH/VIDEO LẺ, MODAL KHÔI PHỤC BÀI GỘP & MODAL XÁC NHẬN 2D */
     .quick-action-stack {
       display: flex; flex-direction: column; gap: 8px;
     }
@@ -2511,6 +2543,70 @@
     .quick-action-btn.danger:hover { background: #FECACA; }
     .confirm-modal-actions {
       display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;
+    }
+    .gap-chip-list {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .gap-chip-btn {
+      padding: 5px 10px; border-radius: 8px;
+      background: var(--nb-yellow-soft); color: var(--nb-ink);
+      border: 1.5px solid var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink);
+      font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .gap-chip-btn:hover { background: var(--nb-yellow); }
+
+    /* ===== THANH HOÀN TÁC 5 GIÂY (UNDO TOAST BAR 2D NEO-BRUTALIST) ===== */
+    .undo-toast-bar {
+      position: fixed; left: 50%; bottom: 20px;
+      transform: translateX(-50%) translateY(24px);
+      z-index: 3650;
+      width: min(94vw, 480px);
+      background: var(--nb-surface); color: var(--nb-ink);
+      border: 2.5px solid var(--nb-ink); border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--nb-ink);
+      overflow: hidden;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .undo-toast-bar.show {
+      opacity: 1; pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .undo-toast-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px;
+    }
+    .undo-toast-msg {
+      font-size: 0.84rem; font-weight: 800; line-height: 1.35;
+      flex: 1; min-width: 0;
+    }
+    .undo-toast-actions {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .undo-action-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 8px;
+      background: var(--nb-yellow); color: var(--nb-ink);
+      border: 2px solid var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink);
+      font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .undo-action-btn:hover { background: var(--nb-cyan); }
+    .undo-dismiss-btn {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--nb-bg); color: var(--nb-ink);
+      border: 1.5px solid var(--nb-ink); font-size: 1rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .undo-progress-track {
+      width: 100%; height: 5px;
+      background: #E7E0D0;
+      border-top: 1.5px solid var(--nb-ink);
+    }
+    .undo-progress-fill {
+      width: 100%; height: 100%;
+      background: var(--nb-mint);
+      transform-origin: left center;
+      transform: scaleX(1);
     }
   </style>
 </head>
@@ -2707,13 +2803,16 @@
   <!-- LIGHTBOX XEM ẢNH / VIDEO KIỂU FACEBOOK (PC: 2 CỘT VỪA XEM ẢNH VỪA TIM/BÌNH LUẬN/CHIA SẺ RIÊNG CỦA ẢNH) -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <div class="lb-main-pane">
+      <div class="lb-ambient-bg" id="lbAmbientBg" aria-hidden="true"></div>
       <div class="lb-top-bar">
         <div class="lb-top-tools">
           <button type="button" class="lb-close" id="lbClose" title="Đóng (Esc)">&times;</button>
           <span class="lb-title" id="lbTitle">Xem ảnh</span>
         </div>
         <div class="lb-top-tools">
-          <button type="button" class="lb-icon-tool-btn" id="lbExpandStageBtn" title="Mở rộng / Thu gọn khung bình luận">&#x2922;</button>
+          <button type="button" class="lb-icon-tool-btn" id="lbExpandStageBtn" title="Phóng to khung xem ảnh">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
         </div>
       </div>
       <button type="button" class="lb-nav-btn prev" id="lbPrevBtn" title="Trước (←)">&lsaquo;</button>
@@ -2760,7 +2859,7 @@
     </aside>
   </div>
 
-  <!-- TRANG XEM ẢNH RIÊNG TRÊN ĐIỆN THOẠI (KIỂU APP FACEBOOK MOBILE: HIỆN MỘT VÀI ẢNH KÈM TIM / BÌNH LUẬN / CHIA SẺ RIÊNG) -->
+  <!-- TRANG XEM ẢNH RIÊNG TRÊN ĐIỆN THOẠI (KIỂU APP FACEBOOK MOBILE: HIỆN TOÀN BỘ ẢNH TRÊN/DƯỚI & CUỘN THẲNG ĐẾN ẢNH VỪA BẤM) -->
   <div class="mobile-media-sheet" id="mobileMediaSheet" aria-hidden="true">
     <div class="mms-topbar">
       <button type="button" class="mms-back-btn" id="mmsBackBtn" title="Quay lại">&lsaquo;</button>
@@ -2859,6 +2958,62 @@
     </div>
   </div>
 
+  <!-- MODAL KHÔI PHỤC VỊ TRÍ GỐC / TÁCH RỜI BÀI ĐĂNG GỘP (DÀNH CHO QTV) -->
+  <div class="modal-backdrop" id="restoreMergedModal" style="z-index: 2680;">
+    <div class="modal-box" style="max-width: 540px;">
+      <div class="modal-header">
+        <h2 id="restoreMergedTitle">Khôi phục / Tách bài đăng gộp</h2>
+        <button type="button" class="modal-close" id="closeRestoreMergedModal">&times;</button>
+      </div>
+      <form id="restoreMergedForm" novalidate>
+        <div class="form-hint" id="restoreMergedInfo" style="margin-top:0;margin-bottom:10px;padding:9px 11px;background:var(--nb-yellow-soft);border:1.5px solid var(--nb-ink);border-radius:8px;color:var(--nb-ink);font-weight:700;"></div>
+
+        <div class="form-group">
+          <label for="restoreModeSelect">Cách khôi phục mong muốn</label>
+          <select id="restoreModeSelect" class="select-input" data-nb-select="full">
+            <option value="split_original">Tách rời về các bài đăng riêng lẻ tại vị trí #STT gốc (như chưa từng gộp)</option>
+            <option value="move_merged">Giữ dạng 1 bài gộp nhưng chuyển về đúng vị trí &amp; dải #STT gốc</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="restoreSttInput">Danh sách số #STT gốc (hoặc dán nguyên dòng "Bài cũ đã xóa: ..." từ Telegram)</label>
+          <textarea id="restoreSttInput" class="textarea-input" style="min-height: 68px;" placeholder="Ví dụ: dán dòng 'Bài đăng 100, Bài đăng 101, ...' từ Bot Telegram, hoặc nhập số bắt đầu (VD: 100)"></textarea>
+          <div class="form-hint" id="restoreGapHintsWrap" style="margin-top:6px;">
+            <span>Gợi ý khoảng trống #STT tự động phát hiện trong album (bấm để điền nhanh):</span>
+            <div class="gap-chip-list" id="restoreGapChips"></div>
+          </div>
+        </div>
+
+        <div class="form-group" id="restoreRollbackCounterWrap" style="display:none;padding:9px 11px;background:var(--nb-cyan-soft);border:1.5px solid var(--nb-ink);border-radius:8px;">
+          <label class="checkbox-row" style="margin-bottom:0;cursor:pointer;">
+            <input type="checkbox" id="restoreRollbackCounterChk" checked />
+            <span id="restoreRollbackCounterText" style="font-size:0.82rem;font-weight:800;">Trả lại bộ đếm số bài tiếp theo về mức cũ</span>
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn">Thực hiện khôi phục ngay</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- THANH HOÀN TÁC 5 GIÂY (UNDO TOAST BAR) -->
+  <div class="undo-toast-bar" id="undoToastBar" role="status" aria-live="polite">
+    <div class="undo-toast-inner">
+      <span class="undo-toast-msg" id="undoToastMsg">Đã thực hiện thao tác</span>
+      <div class="undo-toast-actions">
+        <button type="button" class="undo-action-btn" id="undoActionBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          <span>Hoàn tác</span>
+        </button>
+        <button type="button" class="undo-dismiss-btn" id="undoDismissBtn" title="Đóng">&times;</button>
+      </div>
+    </div>
+    <div class="undo-progress-track">
+      <div class="undo-progress-fill" id="undoProgressFill"></div>
+    </div>
+  </div>
+
   <!-- MODAL XÁC NHẬN HÀNH ĐỘNG 2D NEO-BRUTALIST -->
   <div class="modal-backdrop" id="nbConfirmModal" style="z-index: 2750;">
     <div class="modal-box" style="max-width: 440px;">
@@ -2885,7 +3040,10 @@
         <div class="form-group">
           <div class="edit-slots-header">
             <label id="editUrlLabel" style="margin-bottom:0;">Danh sách phương tiện trong bài</label>
-            <button type="button" class="mini-btn info" id="editCheckUrlBtn">Kiểm tra tất cả link</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="mini-btn" id="openRestoreFromEditBtn" style="display:none;background:var(--nb-yellow);">Khôi phục / Tách bài gộp</button>
+              <button type="button" class="mini-btn info" id="editCheckUrlBtn">Kiểm tra tất cả link</button>
+            </div>
           </div>
           <div class="form-hint" id="editUrlHint" style="margin-top:0;margin-bottom:8px;">
             Chỉ cho phép thay thế tối đa đúng bằng số lượng ảnh/video gốc của bài đăng (không dùng để đăng thêm mục mới). Hãy bấm <b>Xóa ảnh lỗi</b> ở mục bị hỏng rồi tải ảnh mới lên thay thế.
@@ -4311,6 +4469,8 @@
     const bootProgressFill = document.getElementById("bootProgressFill");
     const bootStatusText = document.getElementById("bootStatusText");
     const bootPctText = document.getElementById("bootPctText");
+    const lbAmbientBg = document.getElementById("lbAmbientBg");
+    const restoreMergedModal = document.getElementById("restoreMergedModal");
 
     let bootPctCurrent = 18;
     function setBootProgress(pct, label) {
@@ -4347,6 +4507,141 @@
     document.getElementById("nbConfirmCancelCross")?.addEventListener("click", () => closeConfirm2D(false));
     document.getElementById("nbConfirmOkBtn")?.addEventListener("click", () => closeConfirm2D(true));
     nbConfirmModal?.addEventListener("click", (ev) => { if (ev.target === nbConfirmModal) closeConfirm2D(false); });
+
+    // ===== HỆ THỐNG HOÀN TÁC 5 GIÂY (UNDO 5S CHO TẤT CẢ THAO TÁC QUAN TRỌNG) =====
+    const undoToastBar = document.getElementById("undoToastBar");
+    const undoToastMsg = document.getElementById("undoToastMsg");
+    const undoActionBtn = document.getElementById("undoActionBtn");
+    const undoDismissBtn = document.getElementById("undoDismissBtn");
+    const undoProgressFill = document.getElementById("undoProgressFill");
+    let currentUndoTask = null;
+
+    function flushCurrentUndoCommit() {
+      if (!currentUndoTask) return;
+      const task = currentUndoTask;
+      currentUndoTask = null;
+      if (task.timerId) clearTimeout(task.timerId);
+      if (typeof task.commitNotifyFn === "function") {
+        try { task.commitNotifyFn(); } catch {}
+      }
+    }
+
+    function hideUndoBarUI() {
+      if (undoToastBar) undoToastBar.classList.remove("show");
+    }
+
+    function registerUndoAction({ message, undoFn, commitNotifyFn = null, durationMs = 5200 }) {
+      flushCurrentUndoCommit();
+      if (!undoToastBar || typeof undoFn !== "function") {
+        showToast(message || "Đã thực hiện thao tác.");
+        if (typeof commitNotifyFn === "function") { try { commitNotifyFn(); } catch {} }
+        return;
+      }
+
+      const tEl = document.getElementById("toast");
+      if (tEl) tEl.classList.remove("show");
+      undoToastMsg.textContent = message || "Đã thực hiện thao tác.";
+      if (undoProgressFill) {
+        undoProgressFill.style.transition = "none";
+        undoProgressFill.style.transform = "scaleX(1)";
+        void undoProgressFill.offsetWidth;
+        undoProgressFill.style.transition = `transform ${durationMs}ms linear`;
+        undoProgressFill.style.transform = "scaleX(0)";
+      }
+      undoToastBar.classList.add("show");
+
+      const taskObj = {
+        undoFn,
+        commitNotifyFn,
+        runningUndo: false,
+        timerId: setTimeout(() => {
+          if (currentUndoTask === taskObj) {
+            currentUndoTask = null;
+            hideUndoBarUI();
+            if (typeof commitNotifyFn === "function") {
+              try { commitNotifyFn(); } catch {}
+            }
+          }
+        }, durationMs)
+      };
+      currentUndoTask = taskObj;
+    }
+
+    undoActionBtn?.addEventListener("click", async () => {
+      if (!currentUndoTask || currentUndoTask.runningUndo) return;
+      const task = currentUndoTask;
+      task.runningUndo = true;
+      currentUndoTask = null;
+      if (task.timerId) clearTimeout(task.timerId);
+      hideUndoBarUI();
+      try {
+        await task.undoFn();
+        showToast("Đã hoàn tác thao tác vừa rồi!");
+      } catch (err) {
+        console.error("Undo error:", err);
+        showToast("Không thể hoàn tác thao tác này.");
+      }
+    });
+
+    undoDismissBtn?.addEventListener("click", () => {
+      hideUndoBarUI();
+      flushCurrentUndoCommit();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      flushCurrentUndoCommit();
+    });
+
+    function deepClonePlain(val) {
+      return val === undefined ? null : JSON.parse(JSON.stringify(val));
+    }
+
+    function capturePostSnapshot(postId) {
+      const post = getPostById(postId);
+      if (!post) return null;
+      const items = getPostItems(post);
+      const mediaReactions = {};
+      items.forEach((it) => {
+        const mKey = buildMediaTargetId(postId, it.id);
+        mediaReactions[mKey] = {
+          likes: likesData[mKey] !== undefined ? deepClonePlain(likesData[mKey]) : null,
+          comments: commentsData[mKey] !== undefined ? deepClonePlain(commentsData[mKey]) : null,
+          adminMeta: adminCommentMeta[mKey] !== undefined ? deepClonePlain(adminCommentMeta[mKey]) : null
+        };
+      });
+      return {
+        postId,
+        isCustom: Boolean(post.isCustom),
+        rawDynamicPost: post.isCustom && dynamicPosts[postId] !== undefined ? deepClonePlain(dynamicPosts[postId]) : null,
+        rawPostMeta: postMeta[postId] !== undefined ? deepClonePlain(postMeta[postId]) : null,
+        likes: likesData[postId] !== undefined ? deepClonePlain(likesData[postId]) : null,
+        comments: commentsData[postId] !== undefined ? deepClonePlain(commentsData[postId]) : null,
+        adminMeta: adminCommentMeta[postId] !== undefined ? deepClonePlain(adminCommentMeta[postId]) : null,
+        mediaReactions
+      };
+    }
+
+    async function restorePostSnapshot(snap) {
+      if (!snap) return;
+      const tasks = [];
+      if (snap.isCustom) {
+        if (snap.rawDynamicPost !== null) tasks.push(set(ref(db, `posts/${snap.postId}`), snap.rawDynamicPost));
+        else tasks.push(remove(ref(db, `posts/${snap.postId}`)).catch(() => {}));
+      }
+      if (snap.rawPostMeta !== null) tasks.push(set(ref(db, `postMeta/${snap.postId}`), snap.rawPostMeta));
+      else tasks.push(remove(ref(db, `postMeta/${snap.postId}`)).catch(() => {}));
+
+      if (snap.likes !== null) tasks.push(set(ref(db, `likes/${snap.postId}`), snap.likes).catch(() => {}));
+      if (snap.comments !== null) tasks.push(set(ref(db, `comments/${snap.postId}`), snap.comments).catch(() => {}));
+      if (snap.adminMeta !== null) tasks.push(set(ref(db, `adminCommentMeta/${snap.postId}`), snap.adminMeta).catch(() => {}));
+
+      Object.entries(snap.mediaReactions || {}).forEach(([mKey, r]) => {
+        if (r.likes !== null) tasks.push(set(ref(db, `likes/${mKey}`), r.likes).catch(() => {}));
+        if (r.comments !== null) tasks.push(set(ref(db, `comments/${mKey}`), r.comments).catch(() => {}));
+        if (r.adminMeta !== null) tasks.push(set(ref(db, `adminCommentMeta/${mKey}`), r.adminMeta).catch(() => {}));
+      });
+      await Promise.all(tasks);
+    }
 
     const videoAutoPauseObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -5010,15 +5305,28 @@
       trimOldLogsBtnEl.addEventListener("click", async () => {
         if (!isAdmin) return;
         const allLogs = Object.entries(analyticsLogs)
-          .map(([id, item]) => ({ id, visitedAt: item?.visitedAt || 0 }))
+          .map(([id, item]) => ({ id, visitedAt: item?.visitedAt || 0, raw: deepClonePlain(item) }))
           .sort((a, b) => b.visitedAt - a.visitedAt);
         if (allLogs.length <= 300) return;
         const toDelete = allLogs.slice(300);
-        if (!confirm(`Xóa ${toDelete.length} log truy cập cũ nhất để giảm dung lượng Firebase (giữ lại 300 log gần nhất)? Tổng số lượt thống kê vẫn giữ nguyên.`)) return;
+        const ok = await askConfirm2D(
+          `Xóa <b>${toDelete.length} log truy cập cũ nhất</b> để giảm dung lượng Firebase (giữ lại 300 log gần nhất)? Tổng số lượt thống kê vẫn giữ nguyên.`,
+          { title: "Dọn bớt log truy cập cũ", okText: `Dọn ${toDelete.length} log`, danger: true }
+        );
+        if (!ok) return;
         const removals = {};
-        toDelete.forEach((x) => { removals[x.id] = null; });
+        const backupPatch = {};
+        toDelete.forEach((x) => {
+          removals[x.id] = null;
+          backupPatch[x.id] = x.raw;
+        });
         await update(ref(db, "analytics/logs"), removals);
-        showToast(`Đã dọn ${toDelete.length} log truy cập cũ!`);
+        registerUndoAction({
+          message: `Đã dọn ${toDelete.length} log truy cập cũ`,
+          undoFn: async () => {
+            await update(ref(db, "analytics/logs"), backupPatch);
+          }
+        });
       });
     }
 
@@ -5052,21 +5360,33 @@
         const log = analyticsLogs[banBtn.dataset.banVisitLog];
         if (!log) return;
         const label = `${log.deviceModel || log.deviceType || "Thiết bị"} (${log.ip || log.browser || ""})`;
-        if (!confirm(`Chặn mọi lượt truy cập từ ${label}?`)) return;
-        await push(ref(db, "banned"), {
+        const ok = await askConfirm2D(
+          `Chặn mọi lượt truy cập từ <b>${escapeHtml(label)}</b>?`,
+          { title: "Chặn từ Lượt truy cập", okText: "Chặn truy cập", danger: true }
+        );
+        if (!ok) return;
+        const pushedRef = await push(ref(db, "banned"), {
           visitorId: log.visitorId || "",
           fp: log.fp || "",
           reasonText: `${log.deviceModel || log.deviceType || "Thiết bị"} • IP: ${log.ip || "Không rõ"} • ${log.isp || ""}`,
           postLabel: "Chặn từ Lượt truy cập",
           bannedAt: Date.now()
         });
-        showToast("Đã chặn thiết bị này!");
-        sendTelegramNotify(
-          `🚫 <b>Chặn thiết bị từ Lượt truy cập</b>\n` +
-          `• Thiết bị: ${escapeHtml(log.deviceModel || log.deviceType || "Không rõ")} (${escapeHtml(log.os || "")})\n` +
-          `• IP: <code>${escapeHtml(log.ip || "Không rõ")}</code> (${escapeHtml(log.isp || "")})\n` +
-          `• Mã trình duyệt: <code>${escapeHtml(log.visitorId || "Không rõ")}</code>`
-        );
+        const banKey = pushedRef.key;
+        registerUndoAction({
+          message: `Đã chặn ${log.deviceModel || "thiết bị"}`,
+          undoFn: async () => {
+            if (banKey) await remove(ref(db, `banned/${banKey}`));
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🚫 <b>Chặn thiết bị từ Lượt truy cập</b>\n` +
+              `• Thiết bị: ${escapeHtml(log.deviceModel || log.deviceType || "Không rõ")} (${escapeHtml(log.os || "")})\n` +
+              `• IP: <code>${escapeHtml(log.ip || "Không rõ")}</code> (${escapeHtml(log.isp || "")})\n` +
+              `• Mã trình duyệt: <code>${escapeHtml(log.visitorId || "Không rõ")}</code>`
+            );
+          }
+        });
       }
     });
 
@@ -5368,7 +5688,11 @@
       const banBtn = document.getElementById("lookupBanBtn");
       if (banBtn && banTarget) {
         banBtn.addEventListener("click", async () => {
-          if (!confirm(`Chặn truy cập chỉ theo ${banTarget.label}: ${banTarget.value}?`)) return;
+          const ok = await askConfirm2D(
+            `Chặn truy cập chỉ theo <b>${escapeHtml(banTarget.label)}: ${escapeHtml(banTarget.value)}</b>?`,
+            { title: "Chặn từ Mục truy xuất", okText: "Chặn ngay", danger: true }
+          );
+          if (!ok) return;
           const banPayload = {
             visitorId: banTarget.type === "visitorId" ? banTarget.value : "",
             fp: banTarget.type === "fp" ? banTarget.value : "",
@@ -5379,15 +5703,24 @@
             postLabel: `Chặn từ Truy xuất (${banTarget.label})`,
             bannedAt: Date.now()
           };
-          await push(ref(db, "banned"), banPayload);
-          showToast(`Đã chặn theo ${banTarget.label}!`);
-          sendTelegramNotify(
-            `🚫 <b>Chặn theo ${escapeHtml(banTarget.label)} từ Mục truy xuất</b>\n` +
-            `• Mục tiêu bị chặn: <code>${escapeHtml(banTarget.value)}</code>\n` +
-            `• Phạm vi: Chỉ chặn đúng ${escapeHtml(banTarget.label.toLowerCase())} này\n` +
-            `• Tham chiếu thiết bị: ${escapeHtml(sampleInfo?.deviceModel || "Không rõ")} • ${escapeHtml(sampleInfo?.isp || "Không rõ")}`
-          );
+          const pushedRef = await push(ref(db, "banned"), banPayload);
+          const banKey = pushedRef.key;
           runLookup(q);
+          registerUndoAction({
+            message: `Đã chặn ${banTarget.label}: ${banTarget.value}`,
+            undoFn: async () => {
+              if (banKey) await remove(ref(db, `banned/${banKey}`));
+              runLookup(q);
+            },
+            commitNotifyFn: () => {
+              sendTelegramNotify(
+                `🚫 <b>Chặn theo ${escapeHtml(banTarget.label)} từ Mục truy xuất</b>\n` +
+                `• Mục tiêu bị chặn: <code>${escapeHtml(banTarget.value)}</code>\n` +
+                `• Phạm vi: Chỉ chặn đúng ${escapeHtml(banTarget.label.toLowerCase())} này\n` +
+                `• Tham chiếu thiết bị: ${escapeHtml(sampleInfo?.deviceModel || "Không rõ")} • ${escapeHtml(sampleInfo?.isp || "Không rõ")}`
+              );
+            }
+          });
         });
       }
     }
@@ -5806,8 +6139,8 @@
             const visibleItems = getVisiblePostItems(p, mediaFilter);
             if (visibleItems.some((it) => it.num === exactNum)) return true;
             if (mediaFilter === "all" && !isPostEffectivelyHiddenForViewer(p)) {
-              if (p.postNumber === exactNum) return true;
-              if (p.postNumberEnd && exactNum >= p.postNumber && exactNum <= p.postNumberEnd) return true;
+              const allPItems = getPostItems(p);
+              if (allPItems.some((it) => it.num === exactNum)) return true;
             }
           }
           const titleNorm = normalizeSearch(formatPostTitle(p));
@@ -6501,11 +6834,13 @@
       const isOpen = isDetailModal || openCommentPosts.has(post.id);
       const titleText = formatPostTitle(post);
 
+      const canRestoreMerged = !post.isTest && getPostItems(post).length > 1;
       const adminMenuHtml = isAdmin ? `
         <div class="post-menu-wrap">
           <button type="button" class="menu-dots-btn" data-toggle-menu="${post.id}" title="Tùy chọn Quản trị">&#8942;</button>
           <div class="post-dropdown" data-menu-id="${post.id}">
             <button type="button" class="dropdown-item" data-edit-post="${post.id}">Chỉnh sửa bài viết / thay ảnh lỗi</button>
+            ${canRestoreMerged ? `<button type="button" class="dropdown-item" data-restore-merged="${post.id}">Khôi phục vị trí / Tách bài gộp</button>` : ""}
             <button type="button" class="dropdown-item" data-hide-post="${post.id}">${post.hidden ? (post.isTest ? "Công khai bài kiểm thử" : "Hiện lại bài đăng") : "Ẩn bài đăng"}</button>
             <button type="button" class="dropdown-item danger" data-delete-post="${post.id}">Xóa bài đăng</button>
           </div>
@@ -6682,14 +7017,6 @@
         tile.appendChild(tag);
       }
 
-      if (inSelectMode) {
-        const chk = document.createElement("div");
-        chk.className = "grid-select-check";
-        chk.innerHTML = isSelected
-          ? `<svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="#121212" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-          : "";
-        tile.appendChild(chk);
-      }
       return tile;
     }
 
@@ -6897,14 +7224,27 @@
         { title: "Ẩn đồng loạt bài đăng", okText: "Ẩn các bài này", danger: false }
       );
       if (!ok) return;
-      await Promise.all(posts.map((p) => update(ref(db, `postMeta/${p.id}`), { hidden: true })));
-      sendTelegramNotify(
-        `🙈 <b>Đã ẩn đồng loạt ${posts.length} bài đăng</b>\n` +
-        `• Danh sách: ${escapeHtml(posts.slice(0, 12).map(formatPostTitle).join(", "))}${posts.length > 12 ? "..." : ""}`
-      );
+      const snapshots = posts.map((p) => capturePostSnapshot(p.id)).filter(Boolean);
+      const titlesPreview = posts.slice(0, 12).map(formatPostTitle).join(", ") + (posts.length > 12 ? "..." : "");
+      await Promise.all(posts.map(async (p) => {
+        await update(ref(db, `postMeta/${p.id}`), { hidden: true });
+        if (p.isCustom) await update(ref(db, `posts/${p.id}`), { hidden: true }).catch(() => {});
+      }));
       selectedGridPostIds.clear();
       syncGridSelectUI();
-      showToast(`Đã ẩn ${posts.length} bài đăng!`);
+      renderFeed();
+      registerUndoAction({
+        message: `Đã ẩn đồng loạt ${posts.length} bài đăng`,
+        undoFn: async () => {
+          await Promise.all(snapshots.map(restorePostSnapshot));
+        },
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `🙈 <b>Đã ẩn đồng loạt ${posts.length} bài đăng</b>\n` +
+            `• Danh sách: ${escapeHtml(titlesPreview)}`
+          );
+        }
+      });
     });
 
     document.getElementById("gridBulkShowBtn")?.addEventListener("click", async () => {
@@ -6916,14 +7256,27 @@
         { title: "Hiện đồng loạt bài đăng", okText: "Hiện tất cả", danger: false }
       );
       if (!ok) return;
-      await Promise.all(posts.map((p) => update(ref(db, `postMeta/${p.id}`), { hidden: false })));
-      sendTelegramNotify(
-        `👁️ <b>Đã hiện lại đồng loạt ${posts.length} bài đăng</b>\n` +
-        `• Danh sách: ${escapeHtml(posts.slice(0, 12).map(formatPostTitle).join(", "))}${posts.length > 12 ? "..." : ""}`
-      );
+      const snapshots = posts.map((p) => capturePostSnapshot(p.id)).filter(Boolean);
+      const titlesPreview = posts.slice(0, 12).map(formatPostTitle).join(", ") + (posts.length > 12 ? "..." : "");
+      await Promise.all(posts.map(async (p) => {
+        await update(ref(db, `postMeta/${p.id}`), { hidden: false });
+        if (p.isCustom) await update(ref(db, `posts/${p.id}`), { hidden: false }).catch(() => {});
+      }));
       selectedGridPostIds.clear();
       syncGridSelectUI();
-      showToast(`Đã hiện lại ${posts.length} bài đăng!`);
+      renderFeed();
+      registerUndoAction({
+        message: `Đã hiện lại ${posts.length} bài đăng`,
+        undoFn: async () => {
+          await Promise.all(snapshots.map(restorePostSnapshot));
+        },
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `👁️ <b>Đã hiện lại đồng loạt ${posts.length} bài đăng</b>\n` +
+            `• Danh sách: ${escapeHtml(titlesPreview)}`
+          );
+        }
+      });
     });
 
     document.getElementById("gridBulkDeleteBtn")?.addEventListener("click", async () => {
@@ -6931,19 +7284,29 @@
       const posts = [...selectedGridPostIds].map(getPostById).filter(Boolean);
       if (!posts.length) return;
       const ok = await askConfirm2D(
-        `Xóa vĩnh viễn <b>${posts.length} bài đăng</b> đã chọn? Hành động này không thể hoàn tác.`,
+        `Xóa <b>${posts.length} bài đăng</b> đã chọn? (Có thể bấm Hoàn tác trong 5 giây sau khi xóa).`,
         { title: "Xóa đồng loạt bài đăng", okText: `Xóa ${posts.length} bài`, danger: true }
       );
       if (!ok) return;
+      const snapshots = posts.map((p) => capturePostSnapshot(p.id)).filter(Boolean);
+      const titlesPreview = posts.slice(0, 12).map(formatPostTitle).join(", ") + (posts.length > 12 ? "..." : "");
       await Promise.all(posts.map((p) => deleteSinglePostRecord(p, true)));
-      sendTelegramNotify(
-        `🗑️ <b>Đã xóa đồng loạt ${posts.length} bài đăng</b>\n` +
-        `• Danh sách: ${escapeHtml(posts.slice(0, 12).map(formatPostTitle).join(", "))}${posts.length > 12 ? "..." : ""}`
-      );
       selectedGridPostIds.clear();
-      gridSelectMode = false;
+      // Giữ nguyên chế độ Chọn nhiều đang bật
       syncGridSelectUI();
-      showToast(`Đã xóa vĩnh viễn ${posts.length} bài đăng!`);
+      renderFeed();
+      registerUndoAction({
+        message: `Đã xóa ${posts.length} bài đăng`,
+        undoFn: async () => {
+          await Promise.all(snapshots.map(restorePostSnapshot));
+        },
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `🗑️ <b>Đã xóa đồng loạt ${posts.length} bài đăng</b>\n` +
+            `• Danh sách: ${escapeHtml(titlesPreview)}`
+          );
+        }
+      });
     });
 
     document.getElementById("gridBulkMergeBtn")?.addEventListener("click", async () => {
@@ -6973,6 +7336,7 @@
         );
         if (!ok) return;
 
+        const snapshots = selectedPosts.map((p) => capturePostSnapshot(p.id)).filter(Boolean);
         const mergedCaption = [...new Set(selectedPosts.map((p) => (p.caption || "").trim()).filter(Boolean))].join("\n");
         const allPublic = selectedPosts.every((p) => !p.hidden);
         const newKey = push(ref(db, "posts")).key;
@@ -6992,14 +7356,23 @@
         });
         await Promise.all(selectedPosts.map((p) => deleteSinglePostRecord(p, true)));
         selectedGridPostIds.clear();
-        gridSelectMode = false;
         syncGridSelectUI();
-        currentPage = 1;
-        showToast(`Đã gộp thành Bài đăng test ${newCode}!`);
-        sendTelegramNotify(
-          `🧪 <b>Đã gộp ${selectedPosts.length} bài test thành Bài đăng test ${newCode}</b>\n` +
-          `• Tổng số mục: ${collected.length}`
-        );
+        renderFeed();
+        registerUndoAction({
+          message: `Đã gộp thành Bài đăng test ${newCode}`,
+          undoFn: async () => {
+            const createdObj = getPostById(newKey);
+            if (createdObj) await deleteSinglePostRecord(createdObj, true);
+            else await remove(ref(db, `posts/${newKey}`)).catch(() => {});
+            await Promise.all(snapshots.map(restorePostSnapshot));
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🧪 <b>Đã gộp ${selectedPosts.length} bài test thành Bài đăng test ${newCode}</b>\n` +
+              `• Tổng số mục: ${collected.length}`
+            );
+          }
+        });
         return;
       }
 
@@ -7013,24 +7386,39 @@
       });
       flatEntries.sort((a, b) => (a.item.num || 0) - (b.item.num || 0));
 
-      const isContiguous = flatEntries.every((entry, idx) => idx === 0 || entry.item.num === flatEntries[idx - 1].item.num + 1);
+      // Kiểm tra tính liền kề dựa trên DANH SÁCH BÀI ĐĂNG HIỆN TỒN TẠI TRONG ALBUM
+      // (Nếu bài #3 đã bị xóa trước đó thì chọn #1, #2, #4, #5, #6 VẪN LÀ LIỀN KỀ vì giữa chúng không có bài nào khác tồn tại!)
+      const existingOrdered = getAllPosts()
+        .filter((p) => !p.isTest)
+        .slice()
+        .sort((a, b) => (a.postNumber - b.postNumber) || ((a.createdAt || 0) - (b.createdAt || 0)));
+      const selectedIdSet = new Set(selectedPosts.map((p) => p.id));
+      const selectedIndices = existingOrdered
+        .map((p, idx) => (selectedIdSet.has(p.id) ? idx : -1))
+        .filter((idx) => idx !== -1);
+      const unselectedBetweenCount = selectedIndices.length >= 2
+        ? (selectedIndices[selectedIndices.length - 1] - selectedIndices[0] + 1 - selectedIndices.length)
+        : 0;
+      const isContiguous = unselectedBetweenCount === 0;
+
       const mergedCaption = [...new Set(selectedPosts.map((p) => (p.caption || "").trim()).filter(Boolean))].join("\n");
       const allHidden = selectedPosts.every((p) => p.hidden);
       const oldTitlesStr = selectedPosts.map(formatPostTitle).join(", ");
 
       if (isContiguous) {
-        // CASE 1: CÁC BÀI LIỀN KỀ -> GIỮ NGUYÊN DẢI SỐ #STT LIÊN TIẾP & LẤY THỜI GIAN CỦA BÀI ĐẦU TIÊN
+        // CASE 1: CÁC BÀI LIỀN KỀ NHAU TRONG ALBUM -> GỘP TẠI CHỖ, GIỮ NGUYÊN #STT GỐC TỪNG ẢNH & GIỮ NGUYÊN VỊ TRÍ / THỜI GIAN ĐĂNG ĐẦU TIÊN
         const startNum = flatEntries[0].item.num;
         const endNum = flatEntries[flatEntries.length - 1].item.num;
         const earliestTime = Math.min(...selectedPosts.map((p) => p.createdAt || DEFAULT_OLD_POST_TIME));
 
         const ok = await askConfirm2D(
-          `Các bài đang chọn nằm <b>liền kề nhau</b> (${escapeHtml(oldTitlesStr)}).<br/>` +
-          `Hệ thống sẽ gộp thành <b>Bài đăng ${startNum} - ${endNum}</b> (${flatEntries.length} mục) và giữ nguyên thời gian đăng của ảnh đầu tiên.`,
-          { title: "Gộp các bài liền kề", okText: "Gộp bài đăng", danger: false }
+          `Các bài đang chọn nằm <b>liền kề nhau</b> trong album (${escapeHtml(oldTitlesStr)}).<br/>` +
+          `Hệ thống sẽ gộp tại chỗ thành <b>Bài đăng ${startNum} - ${endNum}</b> (${flatEntries.length} mục), giữ nguyên vị trí hiện tại và thời gian đăng của ảnh đầu tiên.`,
+          { title: "Gộp bài đăng liền kề (Giữ nguyên vị trí)", okText: "Gộp tại chỗ", danger: false }
         );
         if (!ok) return;
 
+        const snapshots = selectedPosts.map((p) => capturePostSnapshot(p.id)).filter(Boolean);
         const newPostId = push(ref(db, "posts")).key;
         const newItems = flatEntries.map(({ item }) => ({
           id: `n${item.num}`,
@@ -7055,7 +7443,6 @@
           createdAt: earliestTime
         });
 
-        // Bảo toàn tổng tim bài viết & dữ liệu tim/bình luận của từng ảnh lẻ khi gộp liền kề
         const totalOldPostLikes = selectedPosts.reduce((sum, p) => sum + (likesData[p.id] || 0), 0);
         if (totalOldPostLikes > 0) {
           set(ref(db, `likes/${newPostId}`), totalOldPostLikes).catch(() => {});
@@ -7076,25 +7463,39 @@
 
         await Promise.all(selectedPosts.map((p) => deleteSinglePostRecord(p, true)));
         selectedGridPostIds.clear();
-        gridSelectMode = false;
+        // Giữ nguyên chế độ Chọn nhiều đang bật
         syncGridSelectUI();
-        showToast(`Đã gộp thành Bài đăng ${startNum} - ${endNum}!`);
-        sendTelegramNotify(
-          `⊞ <b>Đã gộp ${selectedPosts.length} bài liền kề → Bài đăng ${startNum} - ${endNum}</b>\n` +
-          `• Bài cũ: ${escapeHtml(oldTitlesStr)}\n` +
-          `• Link bài mới: ${escapeHtml(buildDirectUrl(newPostId))}`
-        );
+        renderFeed();
+
+        registerUndoAction({
+          message: `Đã gộp thành Bài đăng ${startNum} - ${endNum}`,
+          undoFn: async () => {
+            const createdObj = getPostById(newPostId);
+            if (createdObj) await deleteSinglePostRecord(createdObj, true);
+            else await remove(ref(db, `posts/${newPostId}`)).catch(() => {});
+            await Promise.all(snapshots.map(restorePostSnapshot));
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `⊞ <b>Đã gộp ${selectedPosts.length} bài liền kề → Bài đăng ${startNum} - ${endNum}</b>\n` +
+              `• Bài cũ: ${escapeHtml(oldTitlesStr)}\n` +
+              `• Link bài mới: ${escapeHtml(buildDirectUrl(newPostId))}`
+            );
+          }
+        });
       } else {
-        // CASE 2: CÁC BÀI RỜI XA NHAU (VD #90 VÀ #180) -> XÓA BÀI CŨ & ĐĂNG LẠI Ở TRÊN CÙNG VỚI SỐ #STT MỚI LIÊN TIẾP
+        // CASE 2: CÓ BÀI KHÁC CHƯA CHỌN NẰM XEN KẼ Ở GIỮA (VD CHỌN #90 VÀ #180) -> XÓA BÀI CŨ & ĐĂNG LẠI LÊN ĐẦU TRANG
         const ok = await askConfirm2D(
-          `Các bài đang chọn <b>nằm cách xa nhau</b> (${escapeHtml(oldTitlesStr)}).<br/>` +
-          `Hệ thống sẽ <b>xóa các bài cũ</b> và <b>đăng lại thành 1 bài gộp mới ở vị trí trên cùng</b> với dải số #STT mới liên tiếp (${flatEntries.length} mục). Tiếp tục?`,
-          { title: "Xóa bài cũ & Đăng lại thành bài gộp mới", okText: "Xóa & Gộp lên đầu", danger: false }
+          `Giữa các bài đang chọn đang có <b>${unselectedBetweenCount} bài đăng khác chưa chọn</b> nằm xen kẽ (${escapeHtml(oldTitlesStr)}).<br/>` +
+          `Hệ thống sẽ <b>xóa các bài cũ</b> và <b>đăng lại thành 1 bài gộp mới ở trên cùng trang đầu</b> với dải #STT mới liên tiếp (${flatEntries.length} mục). Tiếp tục?`,
+          { title: "Gộp các bài cách quãng (Đẩy lên đầu trang)", okText: "Xóa & Gộp lên đầu", danger: false }
         );
         if (!ok) return;
 
+        const snapshots = selectedPosts.map((p) => capturePostSnapshot(p.id)).filter(Boolean);
+        const prevCounterVal = appSettings.nextPostNumber || 49;
         const maxExisting = getAllPosts().filter((p) => !p.isTest).reduce((m, p) => Math.max(m, p.postNumberEnd || p.postNumber || 0), STATIC_IMAGES.length);
-        let newStart = Math.max(appSettings.nextPostNumber || 49, maxExisting + 1);
+        let newStart = Math.max(prevCounterVal, maxExisting + 1);
         await runTransaction(ref(db, "settings/nextPostNumber"), (curr) => {
           const nextNum = Math.max(curr || 49, maxExisting + 1);
           newStart = nextNum;
@@ -7130,17 +7531,30 @@
 
         await Promise.all(selectedPosts.map((p) => deleteSinglePostRecord(p, true)));
         selectedGridPostIds.clear();
-        gridSelectMode = false;
+        // Giữ nguyên chế độ Chọn nhiều đang bật
         syncGridSelectUI();
         currentPage = 1;
-        showToast(`Đã xóa bài cũ và gộp lên đầu: Bài đăng ${newStart} - ${newEnd}!`);
-        sendTelegramNotify(
-          `⊞ <b>Gộp các bài cách xa nhau (Xóa &amp; Đăng lại lên đầu)</b>\n` +
-          `• Bài cũ đã xóa: ${escapeHtml(oldTitlesStr)}\n` +
-          `• Bài gộp mới: <b>Bài đăng ${newStart} - ${newEnd}</b> (${newItems.length} mục)\n` +
-          `• Link bài mới: ${escapeHtml(buildDirectUrl(newPostId))}`
-        );
+        renderFeed();
         window.scrollTo({ top: 0, behavior: "smooth" });
+
+        registerUndoAction({
+          message: `Đã gộp lên đầu: Bài đăng ${newStart} - ${newEnd}`,
+          undoFn: async () => {
+            const createdObj = getPostById(newPostId);
+            if (createdObj) await deleteSinglePostRecord(createdObj, true);
+            else await remove(ref(db, `posts/${newPostId}`)).catch(() => {});
+            await Promise.all(snapshots.map(restorePostSnapshot));
+            await set(ref(db, "settings/nextPostNumber"), newStart).catch(() => {});
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `⊞ <b>Gộp các bài cách xa nhau (Xóa &amp; Đăng lại lên đầu)</b>\n` +
+              `• Bài cũ đã xóa: ${escapeHtml(oldTitlesStr)}\n` +
+              `• Bài gộp mới: <b>Bài đăng ${newStart} - ${newEnd}</b> (${newItems.length} mục)\n` +
+              `• Link bài mới: ${escapeHtml(buildDirectUrl(newPostId))}`
+            );
+          }
+        });
       }
     });
 
@@ -7802,12 +8216,13 @@
     }
 
     async function banUserFromComment(authorId, authorFp, sampleText, postId) {
-      if (!isAdmin) return;
-      if (!authorId && !authorFp) { showToast("Mục cũ này chưa có mã định danh trình duyệt để chặn."); return; }
-      await push(ref(db, "banned"), {
+      if (!isAdmin) return null;
+      if (!authorId && !authorFp) { showToast("Mục cũ này chưa có mã định danh trình duyệt để chặn."); return null; }
+      const pushedRef = await push(ref(db, "banned"), {
         visitorId: authorId || "", fp: authorFp || "",
         reasonText: (sampleText || "").slice(0, 120), postLabel: getPostLabel(postId), bannedAt: Date.now()
       });
+      return pushedRef.key;
     }
 
     function describeBanScope(b) {
@@ -7846,18 +8261,26 @@
     document.getElementById("bannedUsersList").addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-unban-id]");
       if (btn && isAdmin) {
+        const unbanId = btn.dataset.unbanId;
         const ok = await askConfirm2D("Bỏ chặn mục truy cập này?", { title: "Bỏ chặn", okText: "Bỏ chặn", danger: false });
         if (!ok) return;
-        const bObj = bannedData[btn.dataset.unbanId];
+        const bObj = deepClonePlain(bannedData[unbanId]);
         const scope = bObj ? describeBanScope(bObj) : { tag: "Không rõ", val: "Không rõ" };
-        await remove(ref(db, `banned/${btn.dataset.unbanId}`));
-        showToast("Đã bỏ chặn!");
-        sendTelegramNotify(
-          `🔓 <b>Đã bỏ chặn (${escapeHtml(scope.tag)})</b>\n` +
-          `• Mục tiêu: <code>${escapeHtml(scope.val || "Không rõ")}</code>\n` +
-          `• Nguồn chặn cũ: ${escapeHtml(bObj?.postLabel || "Không rõ")}\n` +
-          `• Chi tiết: ${escapeHtml(bObj?.reasonText || "Không rõ")}`
-        );
+        await remove(ref(db, `banned/${unbanId}`));
+        registerUndoAction({
+          message: `Đã bỏ chặn (${scope.tag})`,
+          undoFn: async () => {
+            if (bObj) await set(ref(db, `banned/${unbanId}`), bObj);
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🔓 <b>Đã bỏ chặn (${escapeHtml(scope.tag)})</b>\n` +
+              `• Mục tiêu: <code>${escapeHtml(scope.val || "Không rõ")}</code>\n` +
+              `• Nguồn chặn cũ: ${escapeHtml(bObj?.postLabel || "Không rõ")}\n` +
+              `• Chi tiết: ${escapeHtml(bObj?.reasonText || "Không rõ")}`
+            );
+          }
+        });
       }
     });
 
@@ -8150,6 +8573,30 @@
       }
     }
 
+    const SVG_LB_EXPAND_2D = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+    const SVG_LB_COLLAPSE_2D = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+    function syncLbExpandBtnUI() {
+      if (!lbExpandStageBtn) return;
+      const isExpanded = lightbox.classList.contains("stage-expanded");
+      lbExpandStageBtn.innerHTML = isExpanded ? SVG_LB_COLLAPSE_2D : SVG_LB_EXPAND_2D;
+      lbExpandStageBtn.title = isExpanded
+        ? "Thu nhỏ khung xem ảnh & hiện lại bình luận"
+        : "Phóng to khung xem ảnh";
+    }
+
+    function setLightboxAmbientBg(urlStr) {
+      if (!lbAmbientBg) return;
+      if (!urlStr) {
+        lbAmbientBg.classList.remove("active");
+        lbAmbientBg.style.backgroundImage = "none";
+        return;
+      }
+      const safeCssUrl = String(urlStr).replace(/["\\]/g, "\\$&");
+      lbAmbientBg.style.backgroundImage = `url("${safeCssUrl}")`;
+      lbAmbientBg.classList.add("active");
+    }
+
     function renderLightboxAtIndex(idx) {
       if (idx < 0 || idx >= lbGallery.length) return;
       const seq = ++lbRenderSeq;
@@ -8171,6 +8618,7 @@
       const tagLabel = item.shortTag || (item.num ? `#${item.num}` : "");
 
       if (item.mediaType === "video" || item.mediaType === "iframe") {
+        setLightboxAmbientBg(deriveCloudinaryVideoPoster(item.src) || "");
         lbImg.style.opacity = "0";
         lbImg.src = BLANK_GIF;
         lbImg.style.display = "none";
@@ -8221,11 +8669,13 @@
       lbDownloadBtn.style.display = "inline-flex";
 
       const targetFast = item.fastSrc || item.src;
+      setLightboxAmbientBg(getOptimizedImageUrl(item.src, 360));
       const preloaded = lbPreloadRing.get(targetFast);
       if (preloaded && preloaded.complete && preloaded.naturalWidth > 0) {
         lbSpinner.classList.remove("show");
         lbImg.src = preloaded.src;
         lbImg.style.opacity = "1";
+        setLightboxAmbientBg(preloaded.src);
         preloadLightboxNeighbors(idx);
         return;
       }
@@ -8241,6 +8691,7 @@
         lbPreloadRing.set(targetFast, loader);
         lbImg.src = loader.src;
         lbImg.style.opacity = "1";
+        setLightboxAmbientBg(loader.src);
         lbSpinner.classList.remove("show");
         preloadLightboxNeighbors(idx);
       };
@@ -8265,6 +8716,7 @@
     function openZoomOnlyLightbox(src, title, mediaType = "image") {
       lbZoomOnlyMode = true;
       lightbox.classList.remove("has-side-panel", "stage-expanded");
+      syncLbExpandBtnUI();
       if (lbExpandStageBtn) lbExpandStageBtn.style.display = "none";
       lbGallery = [{
         postId: "",
@@ -8287,6 +8739,7 @@
     function openLightboxForPostItem(postId, itemKey = null, highlightComment = null) {
       lbZoomOnlyMode = false;
       lightbox.classList.remove("stage-expanded");
+      syncLbExpandBtnUI();
       if (lbExpandStageBtn) lbExpandStageBtn.style.display = "";
       pendingLbHighlightComment = highlightComment;
 
@@ -8352,6 +8805,8 @@
       lbZoomOnlyMode = false;
       activeLbTargetId = null;
       lightbox.classList.remove("open", "has-side-panel", "stage-expanded");
+      syncLbExpandBtnUI();
+      setLightboxAmbientBg("");
       lightbox.setAttribute("aria-hidden", "true");
       if (!activeDetailPostId && !mobileMediaSheet.classList.contains("open")) {
         document.body.style.overflow = "";
@@ -8363,8 +8818,22 @@
       clearLightboxPreloadRing();
     }
 
-    // ===== TRANG XEM ẢNH RIÊNG TRÊN ĐIỆN THOẠI (KIỂU APP FACEBOOK MOBILE) =====
-    const MOBILE_MEDIA_WINDOW_SIZE = 5;
+    // ===== TRANG XEM ẢNH RIÊNG TRÊN ĐIỆN THOẠI (HIỆN TOÀN BỘ ẢNH TRÊN/DƯỚI & CUỘN NGAY TỚI ẢNH VỪA BẤM, KHÔNG CÓ NÚT XEM THÊM) =====
+    let mmsUserScrolled = false;
+    let mmsAnchorTimer = null;
+
+    mmsScrollBody?.addEventListener("touchstart", () => { mmsUserScrolled = true; }, { passive: true });
+    mmsScrollBody?.addEventListener("wheel", () => { mmsUserScrolled = true; }, { passive: true });
+
+    function centerMobileItemImmediately(itemKey) {
+      if (!itemKey || !mmsScrollBody) return;
+      const cardEl = document.getElementById(`mms-item-${itemKey}`);
+      if (!cardEl) return;
+      const scrollerRect = mmsScrollBody.getBoundingClientRect();
+      const cardRect = cardEl.getBoundingClientRect();
+      const deltaTop = (cardRect.top - scrollerRect.top) - Math.max(8, (scrollerRect.height - Math.min(cardRect.height, scrollerRect.height * 0.86)) / 2);
+      mmsScrollBody.scrollTop += deltaTop;
+    }
 
     function renderMobileMediaSheetDOM(scrollToItemKey = null) {
       if (!activeMobileMediaState || !mmsScrollBody) return;
@@ -8378,16 +8847,13 @@
         closeMobileMediaSheet();
         return;
       }
-      if (activeMobileMediaState.endIdx > visItems.length) activeMobileMediaState.endIdx = visItems.length;
-      if (activeMobileMediaState.startIdx >= activeMobileMediaState.endIdx) {
-        activeMobileMediaState.startIdx = Math.max(0, activeMobileMediaState.endIdx - MOBILE_MEDIA_WINDOW_SIZE);
-      }
 
+      const prevScrollTop = mmsScrollBody.scrollTop;
       mmsTopTitle.textContent = formatPostTitle(post);
       cleanupMediaInContainer(mmsScrollBody);
       mmsScrollBody.innerHTML = "";
 
-      // Khối tóm tắt bài viết tổng thể ở trên cùng (Tim / Bình luận / Chia sẻ của cả bài viết)
+      const canRestoreMerged = isAdmin && !post.isTest && getPostItems(post).length > 1;
       const summaryCard = document.createElement("div");
       summaryCard.className = "mms-post-summary";
       summaryCard.innerHTML = `
@@ -8400,7 +8866,12 @@
             </div>
             <div class="post-meta">${formatTime(post.createdAt)} • ${visItems.length} phương tiện</div>
           </div>
-          ${isAdmin ? `<button type="button" class="mini-btn" data-edit-post="${post.id}">Sửa bài</button>` : ""}
+          ${isAdmin ? `
+            <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+              ${canRestoreMerged ? `<button type="button" class="mini-btn" data-restore-merged="${post.id}">Khôi phục/Tách</button>` : ""}
+              <button type="button" class="mini-btn" data-edit-post="${post.id}">Sửa bài</button>
+            </div>
+          ` : ""}
         </div>
         ${post.caption ? `<div class="mms-post-summary-caption">${escapeHtml(post.caption)}</div>` : ""}
         <div class="mms-post-summary-actions">
@@ -8409,26 +8880,17 @@
       `;
       mmsScrollBody.appendChild(summaryCard);
 
-      if (activeMobileMediaState.startIdx > 0) {
-        const prevCount = activeMobileMediaState.startIdx;
-        const loadPrevBtn = document.createElement("button");
-        loadPrevBtn.type = "button";
-        loadPrevBtn.className = "mms-window-btn";
-        loadPrevBtn.textContent = `↑ Xem ${prevCount} phương tiện phía trước`;
-        loadPrevBtn.addEventListener("click", () => {
-          activeMobileMediaState.startIdx = Math.max(0, activeMobileMediaState.startIdx - MOBILE_MEDIA_WINDOW_SIZE);
-          renderMobileMediaSheetDOM();
-        });
-        mmsScrollBody.appendChild(loadPrevBtn);
-      }
+      const focusIdx = scrollToItemKey ? visItems.findIndex((it) => it.id === scrollToItemKey) : -1;
 
-      const slice = visItems.slice(activeMobileMediaState.startIdx, activeMobileMediaState.endIdx);
-      slice.forEach((it) => {
+      visItems.forEach((it, idx) => {
         const mTargetId = buildMediaTargetId(post.id, it.id);
         const media = detectMedia(it.url, it.type);
         const shortTag = formatItemShortTag(post, it);
+        const isTargetFocus = scrollToItemKey && it.id === scrollToItemKey;
+        const isNearFocus = focusIdx >= 0 && Math.abs(idx - focusIdx) <= 1;
+
         const itemCard = document.createElement("div");
-        itemCard.className = "mms-item-card";
+        itemCard.className = `mms-item-card${isTargetFocus ? " highlight" : ""}`;
         itemCard.id = `mms-item-${it.id}`;
 
         itemCard.innerHTML = `
@@ -8457,7 +8919,7 @@
           vid.src = previewUrl;
           videoAutoPauseObserver.observe(vid);
           mediaWrap.appendChild(vid);
-          bindVideoWithLoader(mediaWrap, vid, { label: `Đang tải video ${shortTag}...` });
+          bindVideoWithLoader(mediaWrap, vid, { label: `Đang tải video ${shortTag}...`, compact: true });
         } else if (media.type === "iframe") {
           mediaWrap.innerHTML = `<div class="iframe-wrap" style="width:100%;"><iframe loading="lazy" src="${escapeHtml(media.src)}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>`;
           const ifWrap = mediaWrap.querySelector(".iframe-wrap");
@@ -8466,15 +8928,25 @@
         } else {
           const im = document.createElement("img");
           im.src = getOptimizedImageUrl(media.src, 960);
-          im.loading = "lazy"; im.decoding = "async";
+          im.loading = (isTargetFocus || isNearFocus) ? "eager" : "lazy";
+          if (isTargetFocus) im.fetchPriority = "high";
+          im.decoding = "async";
           im.alt = shortTag;
           im.style.cursor = "zoom-in";
           im.dataset.zoomOnlySrc = media.src;
           im.dataset.zoomOnlyTitle = formatItemFullTitle(post, it);
+          if (scrollToItemKey) {
+            im.addEventListener("load", () => {
+              if (!mmsUserScrolled && activeMobileMediaState?.anchorActive) {
+                centerMobileItemImmediately(scrollToItemKey);
+              }
+            }, { once: true });
+          }
           mediaWrap.appendChild(im);
           bindImageWithLoader(mediaWrap, im, {
             kind: "image",
             label: `Đang tải ảnh ${shortTag}...`,
+            compact: true,
             fallbackSrc: media.src,
             onFatalError: () => {
               mediaWrap.innerHTML = "";
@@ -8486,28 +8958,21 @@
         mmsScrollBody.appendChild(itemCard);
       });
 
-      if (activeMobileMediaState.endIdx < visItems.length) {
-        const remain = visItems.length - activeMobileMediaState.endIdx;
-        const loadNextBtn = document.createElement("button");
-        loadNextBtn.type = "button";
-        loadNextBtn.className = "mms-window-btn";
-        loadNextBtn.textContent = `↓ Xem thêm ${Math.min(MOBILE_MEDIA_WINDOW_SIZE, remain)} / ${remain} phương tiện còn lại`;
-        loadNextBtn.addEventListener("click", () => {
-          activeMobileMediaState.endIdx = Math.min(visItems.length, activeMobileMediaState.endIdx + MOBILE_MEDIA_WINDOW_SIZE);
-          renderMobileMediaSheetDOM();
-        });
-        mmsScrollBody.appendChild(loadNextBtn);
-      }
-
       if (scrollToItemKey) {
-        setTimeout(() => {
+        mmsUserScrolled = false;
+        activeMobileMediaState.anchorActive = true;
+        if (mmsAnchorTimer) clearTimeout(mmsAnchorTimer);
+        centerMobileItemImmediately(scrollToItemKey);
+        requestAnimationFrame(() => {
+          if (!mmsUserScrolled) centerMobileItemImmediately(scrollToItemKey);
+        });
+        mmsAnchorTimer = setTimeout(() => {
+          if (activeMobileMediaState) activeMobileMediaState.anchorActive = false;
           const cardEl = document.getElementById(`mms-item-${scrollToItemKey}`);
-          if (cardEl) {
-            cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
-            cardEl.classList.add("highlight");
-            setTimeout(() => cardEl.classList.remove("highlight"), 2400);
-          }
-        }, 60);
+          if (cardEl) cardEl.classList.remove("highlight");
+        }, 1800);
+      } else {
+        mmsScrollBody.scrollTop = prevScrollTop;
       }
     }
 
@@ -8521,11 +8986,7 @@
       if (targetIdx < 0) targetIdx = 0;
       const chosenKey = visItems[targetIdx].id;
 
-      let startIdx = Math.max(0, targetIdx - 2);
-      let endIdx = Math.min(visItems.length, startIdx + MOBILE_MEDIA_WINDOW_SIZE);
-      startIdx = Math.max(0, endIdx - MOBILE_MEDIA_WINDOW_SIZE);
-
-      activeMobileMediaState = { postId, startIdx, endIdx, focusItemKey: chosenKey };
+      activeMobileMediaState = { postId, focusItemKey: chosenKey, anchorActive: true };
       mobileMediaSheet.classList.add("open");
       mobileMediaSheet.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
@@ -8544,6 +9005,7 @@
 
     function closeMobileMediaSheet() {
       if (!mobileMediaSheet) return;
+      if (mmsAnchorTimer) { clearTimeout(mmsAnchorTimer); mmsAnchorTimer = null; }
       cleanupMediaInContainer(mmsScrollBody);
       mmsScrollBody.innerHTML = "";
       activeMobileMediaState = null;
@@ -8598,6 +9060,7 @@
 
     lbExpandStageBtn?.addEventListener("click", () => {
       lightbox.classList.toggle("stage-expanded");
+      syncLbExpandBtnUI();
     });
     lbViewPostBtn?.addEventListener("click", () => {
       const pid = lbViewPostBtn.dataset.viewParentPost;
@@ -8674,32 +9137,46 @@
 
       const post = getPostById(postId);
       if (!post) return;
+      const snap = capturePostSnapshot(postId);
       const items = getPostItems(post);
       const item = items[slotIdx] || items.find((it) => it.id === itemKey);
       if (!item) return;
 
       if (items.length === 1) {
         const nextHidden = !post.hidden;
+        const postTitleStr = formatPostTitle(post);
         await update(ref(db, `postMeta/${post.id}`), { hidden: nextHidden });
         if (post.isCustom) await update(ref(db, `posts/${post.id}`), { hidden: nextHidden }).catch(() => {});
-        showToast(nextHidden ? `Đã ẩn ${formatPostTitle(post)}` : `Đã hiện lại ${formatPostTitle(post)}`);
-        sendTelegramNotify(
-          `${nextHidden ? "🙈 <b>Đã ẩn" : "👁️ <b>Đã hiện lại"} ${escapeHtml(formatPostTitle(post))}</b>\n` +
-          `• Link: ${escapeHtml(buildDirectUrl(post.id))}`
-        );
+        registerUndoAction({
+          message: nextHidden ? `Đã ẩn ${postTitleStr}` : `Đã hiện lại ${postTitleStr}`,
+          undoFn: () => restorePostSnapshot(snap),
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `${nextHidden ? "🙈 <b>Đã ẩn" : "👁️ <b>Đã hiện lại"} ${escapeHtml(postTitleStr)}</b>\n` +
+              `• Link: ${escapeHtml(buildDirectUrl(post.id))}`
+            );
+          }
+        });
         return;
       }
 
       const nextItemHidden = !item.hidden;
+      const itemTitleStr = formatItemFullTitle(post, item);
+      const parentTitleStr = formatPostTitle(post);
       items[item.slotIdx].hidden = nextItemHidden;
       await persistUpdatedItemsForPost(post, items);
       const mTargetId = buildMediaTargetId(post.id, item.id);
-      showToast(nextItemHidden ? `Đã ẩn ${formatItemFullTitle(post, item)}` : `Đã hiện lại ${formatItemFullTitle(post, item)}`);
-      sendTelegramNotify(
-        `${nextItemHidden ? "🙈 <b>Đã ẩn riêng" : "👁️ <b>Đã hiện lại riêng"} ${escapeHtml(formatItemFullTitle(post, item))}</b>\n` +
-        `• Thuộc: ${escapeHtml(formatPostTitle(post))}\n` +
-        `• Link trực tiếp: ${escapeHtml(buildDirectUrl(mTargetId))}`
-      );
+      registerUndoAction({
+        message: nextItemHidden ? `Đã ẩn riêng ${itemTitleStr}` : `Đã hiện lại ${itemTitleStr}`,
+        undoFn: () => restorePostSnapshot(snap),
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `${nextItemHidden ? "🙈 <b>Đã ẩn riêng" : "👁️ <b>Đã hiện lại riêng"} ${escapeHtml(itemTitleStr)}</b>\n` +
+            `• Thuộc: ${escapeHtml(parentTitleStr)}\n` +
+            `• Link trực tiếp: ${escapeHtml(buildDirectUrl(mTargetId))}`
+          );
+        }
+      });
     });
 
     document.getElementById("itemQuickDeleteBtn")?.addEventListener("click", async () => {
@@ -8714,20 +9191,28 @@
       const item = items[slotIdx] || items.find((it) => it.id === itemKey);
       if (!item) return;
 
-      const labelStr = `${formatItemFullTitle(post, item)} (${formatPostTitle(post)})`;
+      const itemTitleStr = formatItemFullTitle(post, item);
+      const parentTitleStr = formatPostTitle(post);
+      const labelStr = `${itemTitleStr} (${parentTitleStr})`;
       const ok = await askConfirm2D(
         items.length === 1
-          ? `Đây là phương tiện duy nhất trong bài. Xóa mục này sẽ xóa luôn <b>${escapeHtml(formatPostTitle(post))}</b>. Tiếp tục?`
-          : `Xóa vĩnh viễn <b>${escapeHtml(labelStr)}</b> khỏi bài gộp? Các ảnh/video còn lại trong bài vẫn được giữ nguyên.`,
-        { title: "Xóa phương tiện lẻ", okText: "Xóa vĩnh viễn", danger: true }
+          ? `Đây là phương tiện duy nhất trong bài. Xóa mục này sẽ xóa luôn <b>${escapeHtml(parentTitleStr)}</b> (có thể Hoàn tác trong 5s). Tiếp tục?`
+          : `Xóa <b>${escapeHtml(labelStr)}</b> khỏi bài gộp? Các ảnh/video còn lại vẫn giữ nguyên (có thể Hoàn tác trong 5s).`,
+        { title: "Xóa phương tiện lẻ", okText: "Xóa phương tiện", danger: true }
       );
       if (!ok) return;
 
+      const snap = capturePostSnapshot(postId);
       const mTargetId = buildMediaTargetId(post.id, item.id);
       if (items.length === 1) {
         await deleteSinglePostRecord(post, true);
-        showToast(`Đã xóa ${formatPostTitle(post)}!`);
-        sendTelegramNotify(`🗑️ <b>Đã xóa vĩnh viễn ${escapeHtml(formatPostTitle(post))}</b>`);
+        registerUndoAction({
+          message: `Đã xóa ${parentTitleStr}`,
+          undoFn: () => restorePostSnapshot(snap),
+          commitNotifyFn: () => {
+            sendTelegramNotify(`🗑️ <b>Đã xóa vĩnh viễn ${escapeHtml(parentTitleStr)}</b>`);
+          }
+        });
         return;
       }
 
@@ -8738,11 +9223,16 @@
         remove(ref(db, `comments/${mTargetId}`)).catch(() => {}),
         remove(ref(db, `adminCommentMeta/${mTargetId}`)).catch(() => {})
       ]);
-      showToast(`Đã xóa ${formatItemFullTitle(post, item)}!`);
-      sendTelegramNotify(
-        `🗑️ <b>Đã xóa lẻ ${escapeHtml(formatItemFullTitle(post, item))}</b>\n` +
-        `• Khỏi bài: ${escapeHtml(formatPostTitle(post))} (còn lại ${remaining.length} mục)`
-      );
+      registerUndoAction({
+        message: `Đã xóa lẻ ${itemTitleStr}`,
+        undoFn: () => restorePostSnapshot(snap),
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `🗑️ <b>Đã xóa lẻ ${escapeHtml(itemTitleStr)}</b>\n` +
+            `• Khỏi bài: ${escapeHtml(parentTitleStr)} (còn lại ${remaining.length} mục)`
+          );
+        }
+      });
     });
 
     document.getElementById("itemQuickEditBtn")?.addEventListener("click", () => {
@@ -8828,14 +9318,26 @@
       activeSingleUploadXhrs.forEach((x) => { try { x.abort(); } catch {} });
       activeSingleUploadXhrs.clear();
       document.getElementById("singleItemUploadQueue").innerHTML = "";
-      if (editingSingleItemCtx && editingSingleItemCtx.uploadedUrl) {
+      const prevUploaded = editingSingleItemCtx?.uploadedUrl || "";
+      if (editingSingleItemCtx && prevUploaded) {
         const inp = document.getElementById("singleItemUrlInput");
-        if (inp.value.trim() === editingSingleItemCtx.uploadedUrl) {
+        const prevInpVal = inp.value;
+        if (inp.value.trim() === prevUploaded) {
           inp.value = editingSingleItemCtx.originalUrl || "";
         }
         editingSingleItemCtx.uploadedUrl = "";
+        registerUndoAction({
+          message: "Đã xóa file vừa tải lên",
+          undoFn: async () => {
+            if (editingSingleItemCtx) {
+              editingSingleItemCtx.uploadedUrl = prevUploaded;
+              inp.value = prevInpVal;
+            }
+          }
+        });
+      } else {
+        showToast("Đã làm sạch hàng đợi tải lên!");
       }
-      showToast("Đã xóa file vừa tải lên!");
     });
 
     document.getElementById("editSingleItemForm")?.addEventListener("submit", async (ev) => {
@@ -8844,6 +9346,7 @@
       const { postId, slotIdx, itemKey } = editingSingleItemCtx;
       const post = getPostById(postId);
       if (!post) { closeEditSingleItemModalFn(); return; }
+      const snap = capturePostSnapshot(postId);
       const items = getPostItems(post);
       const item = items[slotIdx] || items.find((it) => it.id === itemKey);
       if (!item) { closeEditSingleItemModalFn(); return; }
@@ -8855,6 +9358,8 @@
         return;
       }
 
+      const itemTitleStr = formatItemFullTitle(post, item);
+      const parentTitleStr = formatPostTitle(post);
       items[item.slotIdx] = {
         ...item,
         url: newUrl,
@@ -8865,12 +9370,363 @@
       await persistUpdatedItemsForPost(post, items);
       const mTargetId = buildMediaTargetId(post.id, item.id);
       closeEditSingleItemModalFn();
-      showToast(`Đã lưu chỉnh sửa ${formatItemFullTitle(post, item)}!`);
-      sendTelegramNotify(
-        `✏️ <b>Chỉnh sửa lẻ ${escapeHtml(formatItemFullTitle(post, item))}</b>\n` +
-        `• Thuộc: ${escapeHtml(formatPostTitle(post))}\n` +
-        `• Link trực tiếp: ${escapeHtml(buildDirectUrl(mTargetId))}`
-      );
+      registerUndoAction({
+        message: `Đã lưu chỉnh sửa ${itemTitleStr}`,
+        undoFn: () => restorePostSnapshot(snap),
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `✏️ <b>Chỉnh sửa lẻ ${escapeHtml(itemTitleStr)}</b>\n` +
+            `• Thuộc: ${escapeHtml(parentTitleStr)}\n` +
+            `• Link trực tiếp: ${escapeHtml(buildDirectUrl(mTargetId))}`
+          );
+        }
+      });
+    });
+
+    // ===== CÔNG CỤ KHÔI PHỤC VỊ TRÍ GỐC / TÁCH RỜI BÀI ĐĂNG GỘP (KHÔI PHỤC BÀI #335-349 HOẶC BẤT KỲ BÀI GỘP NÀO) =====
+    let restoringMergedPostId = null;
+
+    function detectAvailableSttGaps(itemCount, excludePostId) {
+      const targetPost = getPostById(excludePostId);
+      const others = getAllPosts()
+        .filter((p) => !p.isTest && p.id !== excludePostId)
+        .slice()
+        .sort((a, b) => (a.postNumber - b.postNumber) || ((a.createdAt || 0) - (b.createdAt || 0)));
+      const gaps = [];
+      let prevEnd = 0;
+      let prevLabel = "Đầu album";
+      others.forEach((p) => {
+        const s = p.postNumber || 0;
+        const e = p.postNumberEnd || s;
+        if (s > prevEnd + 1) {
+          const gapSize = s - prevEnd - 1;
+          if (gapSize >= itemCount) {
+            gaps.push({
+              gapStart: prevEnd + 1,
+              gapEnd: s - 1,
+              gapSize,
+              betweenText: `giữa ${prevLabel} và #${s}`
+            });
+          }
+        }
+        if (e > prevEnd) {
+          prevEnd = e;
+          prevLabel = `#${e}`;
+        }
+      });
+      if (targetPost && !targetPost.isTest && (targetPost.postNumber || 0) > prevEnd + 1) {
+        const trailingSize = targetPost.postNumber - prevEnd - 1;
+        if (trailingSize >= itemCount) {
+          gaps.push({
+            gapStart: prevEnd + 1,
+            gapEnd: targetPost.postNumber - 1,
+            gapSize: trailingSize,
+            betweenText: `ngay sau ${prevLabel}`
+          });
+        }
+      }
+      return gaps;
+    }
+
+    function parseRestoreSttAssignment(rawText, itemCount, excludePostId) {
+      const occupied = new Set();
+      getAllPosts().forEach((p) => {
+        if (p.isTest || p.id === excludePostId) return;
+        getPostItems(p).forEach((it) => { if (typeof it.num === "number") occupied.add(it.num); });
+      });
+
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) return { ok: false, error: "Vui lòng nhập số #STT gốc hoặc bấm chọn gợi ý bên dưới!" };
+
+      // Nếu là dạng khoảng "A - B" với đúng 2 số
+      const rangeMatch = trimmed.match(/^#?(\d+)\s*[-–—~]\s*#?(\d+)$/);
+      if (rangeMatch) {
+        const a = parseInt(rangeMatch[1], 10);
+        const b = parseInt(rangeMatch[2], 10);
+        if (a <= 0 || b < a) return { ok: false, error: "Khoảng #STT không hợp lệ!" };
+        const candidate = [];
+        for (let n = a; n <= b && candidate.length < itemCount; n++) {
+          if (!occupied.has(n)) candidate.push(n);
+        }
+        if (candidate.length === itemCount) return { ok: true, nums: candidate };
+        return { ok: false, error: `Khoảng #${a} - #${b} chỉ còn ${candidate.length} số trống, trong khi bài có ${itemCount} phương tiện!` };
+      }
+
+      // Trích tất cả các con số trong chuỗi (hỗ trợ dán nguyên dòng "Bài đăng 100, Bài đăng 101, ..." từ Bot Telegram!)
+      const allNums = (trimmed.match(/\d+/g) || []).map((x) => parseInt(x, 10)).filter((n) => n > 0);
+      const uniqueNums = [...new Set(allNums)].sort((a, b) => a - b);
+
+      if (uniqueNums.length === itemCount) {
+        const conflict = uniqueNums.find((n) => occupied.has(n));
+        if (conflict !== undefined) {
+          return { ok: false, error: `Số #${conflict} hiện đang thuộc về một bài đăng khác! Hãy kiểm tra lại.` };
+        }
+        return { ok: true, nums: uniqueNums };
+      }
+
+      if (uniqueNums.length === 1) {
+        const start = uniqueNums[0];
+        const candidate = [];
+        let cursor = start;
+        while (candidate.length < itemCount && cursor < start + itemCount + 200) {
+          if (!occupied.has(cursor)) candidate.push(cursor);
+          cursor++;
+        }
+        if (candidate.length === itemCount) return { ok: true, nums: candidate };
+      }
+
+      return {
+        ok: false,
+        error: `Đã tìm thấy ${uniqueNums.length} số #STT trong ô nhập, nhưng bài gộp có ${itemCount} phương tiện. Hãy dán đúng ${itemCount} số #STT gốc (từ tin nhắn Telegram) hoặc nhập 1 số bắt đầu (VD: 100)!`
+      };
+    }
+
+    function computeInterpolatedTimestamps(nums, excludePostId) {
+      const others = getAllPosts()
+        .filter((p) => !p.isTest && p.id !== excludePostId)
+        .slice()
+        .sort((a, b) => (a.postNumber - b.postNumber) || ((a.createdAt || 0) - (b.createdAt || 0)));
+
+      const firstNum = nums[0];
+      const lastNum = nums[nums.length - 1];
+      let prevPost = null;
+      let nextPost = null;
+      for (const p of others) {
+        const pEnd = p.postNumberEnd || p.postNumber || 0;
+        const pStart = p.postNumber || 0;
+        if (pEnd < firstNum) prevPost = p;
+        else if (pStart > lastNum && !nextPost) nextPost = p;
+      }
+
+      const count = nums.length;
+      if (prevPost && nextPost && (nextPost.createdAt || 0) > (prevPost.createdAt || 0)) {
+        const t0 = prevPost.createdAt;
+        const span = nextPost.createdAt - t0;
+        return nums.map((_, i) => Math.round(t0 + ((i + 1) / (count + 1)) * span));
+      }
+      if (prevPost) {
+        const base = prevPost.createdAt || DEFAULT_OLD_POST_TIME;
+        return nums.map((_, i) => base + (i + 1) * 1000);
+      }
+      if (nextPost) {
+        const base = (nextPost.createdAt || Date.now()) - (count + 1) * 1000;
+        return nums.map((_, i) => base + (i + 1) * 1000);
+      }
+      const now = Date.now();
+      return nums.map((_, i) => now + i);
+    }
+
+    function closeRestoreMergedModalFn() {
+      restoringMergedPostId = null;
+      restoreMergedModal?.classList.remove("open");
+    }
+    document.getElementById("closeRestoreMergedModal")?.addEventListener("click", closeRestoreMergedModalFn);
+    restoreMergedModal?.addEventListener("click", (ev) => { if (ev.target === restoreMergedModal) closeRestoreMergedModalFn(); });
+
+    function openRestoreMergedModal(postId) {
+      if (!isAdmin) return;
+      const post = getPostById(postId);
+      if (!post || post.isTest) return;
+      const items = getPostItems(post);
+      if (items.length <= 1) {
+        showToast("Bài đăng này chỉ có 1 phương tiện, không phải bài gộp.");
+        return;
+      }
+
+      restoringMergedPostId = postId;
+      document.querySelectorAll(".post-dropdown.open").forEach((m) => m.classList.remove("open"));
+      if (editPostModal?.classList.contains("open")) closeEditPostModalFn();
+
+      document.getElementById("restoreMergedTitle").textContent = `Khôi phục / Tách ${formatPostTitle(post)}`;
+      document.getElementById("restoreMergedInfo").innerHTML =
+        `Bài hiện tại: <b>${escapeHtml(formatPostTitle(post))}</b> gồm <b>${items.length} phương tiện</b>. ` +
+        `Bạn có thể dán dòng <i>"Bài cũ đã xóa: ..."</i> từ thông báo Bot Telegram hoặc bấm vào chip gợi ý khoảng trống bên dưới để khôi phục chính xác về vị trí ban đầu.`;
+
+      const modeSel = document.getElementById("restoreModeSelect");
+      modeSel.value = "split_original";
+      syncCustomSelect(modeSel);
+
+      const sttInp = document.getElementById("restoreSttInput");
+      clearFieldError(sttInp);
+      const currentNumsStr = items.map((it) => it.num).filter(Boolean).join(", ");
+      sttInp.value = currentNumsStr;
+
+      const gaps = detectAvailableSttGaps(items.length, postId);
+      const chipsWrap = document.getElementById("restoreGapChips");
+      chipsWrap.innerHTML = "";
+
+      const keepChip = document.createElement("button");
+      keepChip.type = "button";
+      keepChip.className = "gap-chip-btn";
+      keepChip.textContent = `Giữ #STT hiện tại (${items[0].num} → ${items[items.length - 1].num})`;
+      keepChip.addEventListener("click", () => {
+        sttInp.value = currentNumsStr;
+        clearFieldError(sttInp);
+      });
+      chipsWrap.appendChild(keepChip);
+
+      gaps.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "gap-chip-btn";
+        btn.textContent = `Khoảng trống #${g.gapStart} – #${g.gapEnd} (${g.betweenText})`;
+        btn.addEventListener("click", () => {
+          sttInp.value = `${g.gapStart} - ${g.gapEnd}`;
+          clearFieldError(sttInp);
+        });
+        chipsWrap.appendChild(btn);
+      });
+
+      // Kiểm tra xem bài gộp này có đang nằm ở đỉnh bộ đếm nextPostNumber không (ví dụ #335-349 với nextPostNumber = 350)
+      const otherMax = getAllPosts()
+        .filter((p) => !p.isTest && p.id !== postId)
+        .reduce((m, p) => Math.max(m, p.postNumberEnd || p.postNumber || 0), STATIC_IMAGES.length);
+      const curEnd = post.postNumberEnd || post.postNumber || 0;
+      const rollbackWrap = document.getElementById("restoreRollbackCounterWrap");
+      const rollbackChk = document.getElementById("restoreRollbackCounterChk");
+      const rollbackTxt = document.getElementById("restoreRollbackCounterText");
+      if (curEnd > otherMax) {
+        const targetNextCounter = Math.min(post.postNumber || (otherMax + 1), appSettings.nextPostNumber || (otherMax + 1));
+        rollbackWrap.style.display = "block";
+        rollbackChk.checked = true;
+        rollbackWrap.dataset.rollbackTo = String(post.postNumber || (otherMax + 1));
+        rollbackTxt.textContent = `Trả lại bộ đếm bài đăng mới tiếp theo về #${targetNextCounter} (thay vì #${appSettings.nextPostNumber || (curEnd + 1)})`;
+      } else {
+        rollbackWrap.style.display = "none";
+        rollbackChk.checked = false;
+      }
+
+      restoreMergedModal.classList.add("open");
+    }
+
+    document.getElementById("restoreMergedForm")?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!isAdmin || !restoringMergedPostId) return;
+      const post = getPostById(restoringMergedPostId);
+      if (!post) { closeRestoreMergedModalFn(); return; }
+      const items = getPostItems(post);
+      const sttInp = document.getElementById("restoreSttInput");
+      const parsed = parseRestoreSttAssignment(sttInp.value, items.length, post.id);
+      if (!parsed.ok) {
+        showFieldError(sttInp, parsed.error);
+        return;
+      }
+      clearFieldError(sttInp);
+
+      const mode = document.getElementById("restoreModeSelect").value;
+      const nums = parsed.nums;
+      const timestamps = computeInterpolatedTimestamps(nums, post.id);
+      const rollbackWrap = document.getElementById("restoreRollbackCounterWrap");
+      const rollbackChk = document.getElementById("restoreRollbackCounterChk");
+      const shouldRollbackCounter = rollbackWrap.style.display !== "none" && rollbackChk.checked;
+      const prevCounterVal = appSettings.nextPostNumber || 49;
+      const nextCounterAfterRollback = parseInt(rollbackWrap.dataset.rollbackTo || String(prevCounterVal), 10);
+
+      const oldSnap = capturePostSnapshot(post.id);
+      const oldTitle = formatPostTitle(post);
+      const createdPostIds = [];
+
+      if (mode === "split_original") {
+        // Tách rời thành N bài đăng riêng lẻ tại đúng vị trí #STT và thời gian gốc
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const assignedNum = nums[i];
+          const newPid = push(ref(db, "posts")).key;
+          createdPostIds.push(newPid);
+          await set(ref(db, `posts/${newPid}`), {
+            postNumber: assignedNum,
+            postNumberEnd: assignedNum,
+            isCarousel: false,
+            url: it.url,
+            type: it.type || post.type || "auto",
+            poster: it.poster || "",
+            caption: it.caption || (items.length === 1 ? (post.caption || "") : ""),
+            hidden: Boolean(post.hidden || it.hidden),
+            createdAt: timestamps[i]
+          });
+          const oldMediaKey = buildMediaTargetId(post.id, it.id);
+          if (likesData[oldMediaKey]) {
+            await set(ref(db, `likes/${newPid}`), likesData[oldMediaKey]).catch(() => {});
+          }
+          if (commentsData[oldMediaKey]) {
+            await set(ref(db, `comments/${newPid}`), commentsData[oldMediaKey]).catch(() => {});
+          }
+          if (adminCommentMeta[oldMediaKey]) {
+            await set(ref(db, `adminCommentMeta/${newPid}`), adminCommentMeta[oldMediaKey]).catch(() => {});
+          }
+        }
+      } else {
+        // Giữ dạng 1 bài gộp nhưng dời về đúng vị trí #STT gốc & thời gian gốc
+        const newPid = push(ref(db, "posts")).key;
+        createdPostIds.push(newPid);
+        const startNum = nums[0];
+        const endNum = nums[nums.length - 1];
+        const movedItems = items.map((it, idx) => ({
+          id: `n${nums[idx]}`,
+          num: nums[idx],
+          url: it.url,
+          type: it.type || post.type || "auto",
+          poster: it.poster || "",
+          hidden: Boolean(it.hidden),
+          caption: it.caption || ""
+        }));
+        await set(ref(db, `posts/${newPid}`), {
+          postNumber: startNum,
+          postNumberEnd: endNum,
+          isCarousel: movedItems.length > 1,
+          items: movedItems,
+          url: movedItems[0].url,
+          type: movedItems[0].type || post.type || "auto",
+          poster: movedItems[0].poster || "",
+          caption: post.caption || "",
+          hidden: Boolean(post.hidden),
+          createdAt: timestamps[0]
+        });
+        if (likesData[post.id]) await set(ref(db, `likes/${newPid}`), likesData[post.id]).catch(() => {});
+        if (commentsData[post.id]) await set(ref(db, `comments/${newPid}`), commentsData[post.id]).catch(() => {});
+        if (adminCommentMeta[post.id]) await set(ref(db, `adminCommentMeta/${newPid}`), adminCommentMeta[post.id]).catch(() => {});
+        for (let i = 0; i < items.length; i++) {
+          const oldMediaKey = buildMediaTargetId(post.id, items[i].id);
+          const newMediaKey = buildMediaTargetId(newPid, movedItems[i].id);
+          if (likesData[oldMediaKey]) await set(ref(db, `likes/${newMediaKey}`), likesData[oldMediaKey]).catch(() => {});
+          if (commentsData[oldMediaKey]) await set(ref(db, `comments/${newMediaKey}`), commentsData[oldMediaKey]).catch(() => {});
+          if (adminCommentMeta[oldMediaKey]) await set(ref(db, `adminCommentMeta/${newMediaKey}`), adminCommentMeta[oldMediaKey]).catch(() => {});
+        }
+      }
+
+      await deleteSinglePostRecord(post, true);
+      if (shouldRollbackCounter && nums[nums.length - 1] < nextCounterAfterRollback) {
+        await set(ref(db, "settings/nextPostNumber"), nextCounterAfterRollback).catch(() => {});
+      }
+
+      closeRestoreMergedModalFn();
+      if (activeDetailPostId === post.id) closePostDetailModal();
+      if (mobileMediaSheet.classList.contains("open")) closeMobileMediaSheet();
+
+      const summaryRange = `#${nums[0]} → #${nums[nums.length - 1]}`;
+      registerUndoAction({
+        message: mode === "split_original"
+          ? `Đã tách ${oldTitle} về ${items.length} bài lẻ (${summaryRange})`
+          : `Đã chuyển ${oldTitle} về Bài đăng ${nums[0]} - ${nums[nums.length - 1]}`,
+        undoFn: async () => {
+          for (const pid of createdPostIds) {
+            const pObj = getPostById(pid);
+            if (pObj) await deleteSinglePostRecord(pObj, true);
+            else await remove(ref(db, `posts/${pid}`)).catch(() => {});
+          }
+          await restorePostSnapshot(oldSnap);
+          if (shouldRollbackCounter) {
+            await set(ref(db, "settings/nextPostNumber"), prevCounterVal).catch(() => {});
+          }
+        },
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `♻️ <b>Đã ${mode === "split_original" ? "tách rời & khôi phục" : "dời về vị trí gốc"} ${escapeHtml(oldTitle)}</b>\n` +
+            `• Dải #STT khôi phục: <b>${escapeHtml(summaryRange)}</b> (${items.length} mục)\n` +
+            (shouldRollbackCounter ? `• Đã trả bộ đếm bài tiếp theo về: <b>#${nextCounterAfterRollback}</b>` : "")
+          );
+        }
+      });
     });
 
     document.getElementById("lbClose").addEventListener("click", closeLightbox);
@@ -8994,6 +9850,7 @@
       if (e.key === "Escape") {
         if (document.querySelector(".nb-select-wrap.open")) { closeAllCustomSelects(); return; }
         if (nbConfirmModal?.classList.contains("open")) { closeConfirm2D(false); return; }
+        if (restoreMergedModal?.classList.contains("open")) { closeRestoreMergedModalFn(); return; }
         if (editSingleItemModal?.classList.contains("open")) { closeEditSingleItemModalFn(); return; }
         if (itemQuickMenuModal?.classList.contains("open")) { itemQuickMenuModal.classList.remove("open"); quickMenuContext = null; return; }
         if (mobileCommentSheet?.classList.contains("open")) { closeMobileCommentSheet(); return; }
@@ -9070,7 +9927,6 @@
       if (gridTile) {
         const pid = gridTile.dataset.openPostDetail;
         const pObj = getPostById(pid);
-        // Trên điện thoại: nếu bài có nhiều ảnh hoặc bấm từ lưới, mở trang bài viết kiểu App Facebook Mobile
         if (pObj && !window.matchMedia("(min-width: 960px)").matches && getVisiblePostItems(pObj, "all").length > 1) {
           openMobileMediaSheet(pid, null);
         } else {
@@ -9127,20 +9983,36 @@
         return;
       }
 
+      const restoreMergedBtn = e.target.closest("[data-restore-merged]");
+      if (restoreMergedBtn && isAdmin) {
+        openRestoreMergedModal(restoreMergedBtn.dataset.restoreMerged);
+        return;
+      }
+
       const hideBtn = e.target.closest("[data-hide-post]");
       if (hideBtn && isAdmin) {
         const postId = hideBtn.dataset.hidePost, post = getPostById(postId);
         if (!post) return;
+        const snap = capturePostSnapshot(postId);
+        const titleStr = formatPostTitle(post);
         const nextHidden = !post.hidden;
         document.querySelectorAll(".post-dropdown.open").forEach((m) => m.classList.remove("open"));
         await update(ref(db, `postMeta/${postId}`), { hidden: nextHidden });
         if (post.isCustom) await update(ref(db, `posts/${postId}`), { hidden: nextHidden }).catch(() => {});
-        showToast(nextHidden ? `Đã ẩn ${formatPostTitle(post)} với người xem` : `Đã công khai ${formatPostTitle(post)}`);
-        sendTelegramNotify(
-          `${nextHidden ? "🙈 <b>Đã ẩn" : "👁️ <b>Đã công khai / hiện lại"} ${escapeHtml(formatPostTitle(post))}</b>\n` +
-          `• Link bài: ${escapeHtml(buildDirectUrl(postId))}`
-        );
         if (activeDetailPostId === postId) openPostDetailModal(postId);
+        registerUndoAction({
+          message: nextHidden ? `Đã ẩn ${titleStr}` : `Đã công khai ${titleStr}`,
+          undoFn: async () => {
+            await restorePostSnapshot(snap);
+            if (activeDetailPostId === postId) openPostDetailModal(postId);
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `${nextHidden ? "🙈 <b>Đã ẩn" : "👁️ <b>Đã công khai / hiện lại"} ${escapeHtml(titleStr)}</b>\n` +
+              `• Link bài: ${escapeHtml(buildDirectUrl(postId))}`
+            );
+          }
+        });
         return;
       }
 
@@ -9149,18 +10021,26 @@
         const postId = delPost.dataset.deletePost, post = getPostById(postId);
         if (!post) return;
         document.querySelectorAll(".post-dropdown.open").forEach((m) => m.classList.remove("open"));
+        const titleStr = formatPostTitle(post);
+        const oldCaption = post.caption || "";
         const ok = await askConfirm2D(
-          `Xóa vĩnh viễn <b>${escapeHtml(formatPostTitle(post))}</b>? Số thứ tự các bài khác sẽ giữ nguyên.`,
-          { title: "Xóa bài đăng", okText: "Xóa vĩnh viễn", danger: true }
+          `Xóa <b>${escapeHtml(titleStr)}</b>? Số thứ tự các bài khác giữ nguyên (có thể bấm Hoàn tác trong 5 giây sau khi xóa).`,
+          { title: "Xóa bài đăng", okText: "Xóa bài đăng", danger: true }
         );
         if (!ok) return;
+        const snap = capturePostSnapshot(postId);
         await deleteSinglePostRecord(post, true);
         if (activeDetailPostId === postId) closePostDetailModal();
-        showToast(`Đã xóa vĩnh viễn ${formatPostTitle(post)}.`);
-        sendTelegramNotify(
-          `🗑️ <b>Đã xóa vĩnh viễn ${escapeHtml(formatPostTitle(post))}</b>` +
-          (post.caption ? `\n• Caption cũ: "${escapeHtml(post.caption)}"` : "")
-        );
+        registerUndoAction({
+          message: `Đã xóa ${titleStr}`,
+          undoFn: () => restorePostSnapshot(snap),
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🗑️ <b>Đã xóa vĩnh viễn ${escapeHtml(titleStr)}</b>` +
+              (oldCaption ? `\n• Caption cũ: "${escapeHtml(oldCaption)}"` : "")
+            );
+          }
+        });
         return;
       }
 
@@ -9350,19 +10230,36 @@
           renderCommentsForPost(p);
           return;
         }
-        const ok = await askConfirm2D("Xóa bình luận này của bạn?", { title: "Xóa bình luận", okText: "Xóa", danger: true });
+        const ok = await askConfirm2D("Xóa bình luận này của bạn? (Có thể Hoàn tác trong 5 giây).", { title: "Xóa bình luận", okText: "Xóa", danger: true });
         if (!ok) return;
+        const savedCmt = deepClonePlain(cObj);
         const deletedText = cObj.text || "";
         await remove(ref(db, `comments/${p}/${c}`));
-        showToast("Đã xóa bình luận của bạn.");
-        const info = await getMyVisitorInfo();
-        sendTelegramNotify(
-          `🗑️ <b>Người dùng tự xóa bình luận tại ${escapeHtml(getPostLabel(p))}</b>\n` +
-          `• Nội dung đã xóa: "${escapeHtml(deletedText)}"\n` +
-          `• Thiết bị: ${escapeHtml(info.deviceModel)} (${escapeHtml(info.os)})\n` +
-          `• IP: <code>${escapeHtml(info.ip)}</code> (${escapeHtml(info.isp)})\n` +
-          `• Mã trình duyệt: <code>${escapeHtml(info.visitorId)}</code>`
-        );
+        registerUndoAction({
+          message: "Đã xóa bình luận của bạn",
+          undoFn: async () => {
+            if (!savedCmt) return;
+            const restored = {
+              text: savedCmt.text || "",
+              authorId: savedCmt.authorId || myVisitorId,
+              createdAt: savedCmt.createdAt || Date.now(),
+              likes: isAdmin ? (savedCmt.likes || 0) : Math.min(savedCmt.likes || 0, 1)
+            };
+            if (savedCmt.editedAt) restored.editedAt = savedCmt.editedAt;
+            if (isAdmin && savedCmt.replies) restored.replies = savedCmt.replies;
+            await set(ref(db, `comments/${p}/${c}`), restored);
+          },
+          commitNotifyFn: async () => {
+            const info = await getMyVisitorInfo();
+            sendTelegramNotify(
+              `🗑️ <b>Người dùng tự xóa bình luận tại ${escapeHtml(getPostLabel(p))}</b>\n` +
+              `• Nội dung đã xóa: "${escapeHtml(deletedText)}"\n` +
+              `• Thiết bị: ${escapeHtml(info.deviceModel)} (${escapeHtml(info.os)})\n` +
+              `• IP: <code>${escapeHtml(info.ip)}</code> (${escapeHtml(info.isp)})\n` +
+              `• Mã trình duyệt: <code>${escapeHtml(info.visitorId)}</code>`
+            );
+          }
+        });
         return;
       }
 
@@ -9375,19 +10272,35 @@
           renderCommentsForPost(p);
           return;
         }
-        const ok = await askConfirm2D("Xóa câu trả lời này của bạn?", { title: "Xóa câu trả lời", okText: "Xóa", danger: true });
+        const ok = await askConfirm2D("Xóa câu trả lời này của bạn? (Có thể Hoàn tác trong 5 giây).", { title: "Xóa câu trả lời", okText: "Xóa", danger: true });
         if (!ok) return;
+        const savedRep = deepClonePlain(rObj);
         const deletedText = rObj.text || "";
         await remove(ref(db, `comments/${p}/${c}/replies/${r}`));
-        showToast("Đã xóa câu trả lời của bạn.");
-        const info = await getMyVisitorInfo();
-        sendTelegramNotify(
-          `🗑️ <b>Người dùng tự xóa câu trả lời tại ${escapeHtml(getPostLabel(p))}</b>\n` +
-          `• Nội dung đã xóa: "${escapeHtml(deletedText)}"\n` +
-          `• Thiết bị: ${escapeHtml(info.deviceModel)} (${escapeHtml(info.os)})\n` +
-          `• IP: <code>${escapeHtml(info.ip)}</code> (${escapeHtml(info.isp)})\n` +
-          `• Mã trình duyệt: <code>${escapeHtml(info.visitorId)}</code>`
-        );
+        registerUndoAction({
+          message: "Đã xóa câu trả lời của bạn",
+          undoFn: async () => {
+            if (!savedRep) return;
+            const restored = {
+              text: savedRep.text || "",
+              authorId: savedRep.authorId || myVisitorId,
+              createdAt: savedRep.createdAt || Date.now(),
+              likes: isAdmin ? (savedRep.likes || 0) : Math.min(savedRep.likes || 0, 1)
+            };
+            if (savedRep.editedAt) restored.editedAt = savedRep.editedAt;
+            await set(ref(db, `comments/${p}/${c}/replies/${r}`), restored);
+          },
+          commitNotifyFn: async () => {
+            const info = await getMyVisitorInfo();
+            sendTelegramNotify(
+              `🗑️ <b>Người dùng tự xóa câu trả lời tại ${escapeHtml(getPostLabel(p))}</b>\n` +
+              `• Nội dung đã xóa: "${escapeHtml(deletedText)}"\n` +
+              `• Thiết bị: ${escapeHtml(info.deviceModel)} (${escapeHtml(info.os)})\n` +
+              `• IP: <code>${escapeHtml(info.ip)}</code> (${escapeHtml(info.isp)})\n` +
+              `• Mã trình duyệt: <code>${escapeHtml(info.visitorId)}</code>`
+            );
+          }
+        });
         return;
       }
 
@@ -9424,16 +10337,25 @@
         const ok = await askConfirm2D("Xóa bình luận này (và toàn bộ câu trả lời bên trong)?", { title: "Xóa bình luận", okText: "Xóa", danger: true });
         if (!ok) return;
         const [p, c] = delCmt.dataset.deleteComment.split("|");
-        const cObj = commentsData[p]?.[c];
+        const savedCmt = deepClonePlain(commentsData[p]?.[c]);
+        const savedMeta = deepClonePlain(adminCommentMeta[p]?.[c]);
         const cMeta = getCommentMeta(p, c);
         await remove(ref(db, `comments/${p}/${c}`));
         remove(ref(db, `adminCommentMeta/${p}/${c}`)).catch(() => {});
-        showToast("Đã xóa bình luận.");
-        sendTelegramNotify(
-          `🗑️ <b>Xóa bình luận tại ${escapeHtml(getPostLabel(p))}</b>\n` +
-          `• Nội dung: "${escapeHtml(cObj?.text || "")}"\n` +
-          `• Tác giả: <code>${escapeHtml(cMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(cMeta.authorInfo?.ip || "Không rõ")}</code>)`
-        );
+        registerUndoAction({
+          message: "Đã xóa bình luận",
+          undoFn: async () => {
+            if (savedCmt) await set(ref(db, `comments/${p}/${c}`), savedCmt);
+            if (savedMeta) await set(ref(db, `adminCommentMeta/${p}/${c}`), savedMeta).catch(() => {});
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🗑️ <b>Xóa bình luận tại ${escapeHtml(getPostLabel(p))}</b>\n` +
+              `• Nội dung: "${escapeHtml(savedCmt?.text || "")}"\n` +
+              `• Tác giả: <code>${escapeHtml(cMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(cMeta.authorInfo?.ip || "Không rõ")}</code>)`
+            );
+          }
+        });
         return;
       }
       const banCmt = e.target.closest("[data-ban-comment]");
@@ -9441,17 +10363,27 @@
         const ok = await askConfirm2D("Xóa bình luận này <b>VÀ CHẶN</b> lượt truy cập của người viết?", { title: "Xóa & Chặn truy cập", okText: "Xóa & Chặn", danger: true });
         if (!ok) return;
         const [p, c] = banCmt.dataset.banComment.split("|");
-        const cObj = commentsData[p]?.[c];
+        const savedCmt = deepClonePlain(commentsData[p]?.[c]);
+        const savedMeta = deepClonePlain(adminCommentMeta[p]?.[c]);
         const cMeta = getCommentMeta(p, c);
-        if (cObj) await banUserFromComment(cMeta.authorId, cMeta.authorFp, cObj.text, p);
+        const banKey = savedCmt ? await banUserFromComment(cMeta.authorId, cMeta.authorFp, savedCmt.text, p) : null;
         await remove(ref(db, `comments/${p}/${c}`));
         remove(ref(db, `adminCommentMeta/${p}/${c}`)).catch(() => {});
-        showToast("Đã xóa bình luận và chặn truy cập!");
-        sendTelegramNotify(
-          `🚫 <b>Xóa &amp; Chặn người bình luận tại ${escapeHtml(getPostLabel(p))}</b>\n` +
-          `• Nội dung: "${escapeHtml(cObj?.text || "")}"\n` +
-          `• Tác giả: <code>${escapeHtml(cMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(cMeta.authorInfo?.ip || "Không rõ")}</code>)`
-        );
+        registerUndoAction({
+          message: "Đã xóa bình luận & chặn người viết",
+          undoFn: async () => {
+            if (banKey) await remove(ref(db, `banned/${banKey}`)).catch(() => {});
+            if (savedCmt) await set(ref(db, `comments/${p}/${c}`), savedCmt);
+            if (savedMeta) await set(ref(db, `adminCommentMeta/${p}/${c}`), savedMeta).catch(() => {});
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🚫 <b>Xóa &amp; Chặn người bình luận tại ${escapeHtml(getPostLabel(p))}</b>\n` +
+              `• Nội dung: "${escapeHtml(savedCmt?.text || "")}"\n` +
+              `• Tác giả: <code>${escapeHtml(cMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(cMeta.authorInfo?.ip || "Không rõ")}</code>)`
+            );
+          }
+        });
         return;
       }
       const delRep = e.target.closest("[data-delete-reply]");
@@ -9459,16 +10391,25 @@
         const ok = await askConfirm2D("Xóa câu trả lời này?", { title: "Xóa câu trả lời", okText: "Xóa", danger: true });
         if (!ok) return;
         const [p, c, r] = delRep.dataset.deleteReply.split("|");
-        const rObj = commentsData[p]?.[c]?.replies?.[r];
+        const savedRep = deepClonePlain(commentsData[p]?.[c]?.replies?.[r]);
+        const savedMeta = deepClonePlain(adminCommentMeta[p]?.[c]?.replies?.[r]);
         const rMeta = getCommentMeta(p, c, r);
         await remove(ref(db, `comments/${p}/${c}/replies/${r}`));
         remove(ref(db, `adminCommentMeta/${p}/${c}/replies/${r}`)).catch(() => {});
-        showToast("Đã xóa câu trả lời.");
-        sendTelegramNotify(
-          `🗑️ <b>Xóa câu trả lời tại ${escapeHtml(getPostLabel(p))}</b>\n` +
-          `• Nội dung: "${escapeHtml(rObj?.text || "")}"\n` +
-          `• Tác giả: <code>${escapeHtml(rMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(rMeta.authorInfo?.ip || "Không rõ")}</code>)`
-        );
+        registerUndoAction({
+          message: "Đã xóa câu trả lời",
+          undoFn: async () => {
+            if (savedRep) await set(ref(db, `comments/${p}/${c}/replies/${r}`), savedRep);
+            if (savedMeta) await set(ref(db, `adminCommentMeta/${p}/${c}/replies/${r}`), savedMeta).catch(() => {});
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🗑️ <b>Xóa câu trả lời tại ${escapeHtml(getPostLabel(p))}</b>\n` +
+              `• Nội dung: "${escapeHtml(savedRep?.text || "")}"\n` +
+              `• Tác giả: <code>${escapeHtml(rMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(rMeta.authorInfo?.ip || "Không rõ")}</code>)`
+            );
+          }
+        });
         return;
       }
       const banRep = e.target.closest("[data-ban-reply]");
@@ -9476,17 +10417,27 @@
         const ok = await askConfirm2D("Xóa câu trả lời này <b>VÀ CHẶN</b> lượt truy cập của người viết?", { title: "Xóa & Chặn truy cập", okText: "Xóa & Chặn", danger: true });
         if (!ok) return;
         const [p, c, r] = banRep.dataset.banReply.split("|");
-        const rObj = commentsData[p]?.[c]?.replies?.[r];
+        const savedRep = deepClonePlain(commentsData[p]?.[c]?.replies?.[r]);
+        const savedMeta = deepClonePlain(adminCommentMeta[p]?.[c]?.replies?.[r]);
         const rMeta = getCommentMeta(p, c, r);
-        if (rObj) await banUserFromComment(rMeta.authorId, rMeta.authorFp, rObj.text, p);
+        const banKey = savedRep ? await banUserFromComment(rMeta.authorId, rMeta.authorFp, savedRep.text, p) : null;
         await remove(ref(db, `comments/${p}/${c}/replies/${r}`));
         remove(ref(db, `adminCommentMeta/${p}/${c}/replies/${r}`)).catch(() => {});
-        showToast("Đã xóa câu trả lời và chặn truy cập!");
-        sendTelegramNotify(
-          `🚫 <b>Xóa &amp; Chặn người trả lời tại ${escapeHtml(getPostLabel(p))}</b>\n` +
-          `• Nội dung: "${escapeHtml(rObj?.text || "")}"\n` +
-          `• Tác giả: <code>${escapeHtml(rMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(rMeta.authorInfo?.ip || "Không rõ")}</code>)`
-        );
+        registerUndoAction({
+          message: "Đã xóa câu trả lời & chặn người viết",
+          undoFn: async () => {
+            if (banKey) await remove(ref(db, `banned/${banKey}`)).catch(() => {});
+            if (savedRep) await set(ref(db, `comments/${p}/${c}/replies/${r}`), savedRep);
+            if (savedMeta) await set(ref(db, `adminCommentMeta/${p}/${c}/replies/${r}`), savedMeta).catch(() => {});
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🚫 <b>Xóa &amp; Chặn người trả lời tại ${escapeHtml(getPostLabel(p))}</b>\n` +
+              `• Nội dung: "${escapeHtml(savedRep?.text || "")}"\n` +
+              `• Tác giả: <code>${escapeHtml(rMeta.authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(rMeta.authorInfo?.ip || "Không rõ")}</code>)`
+            );
+          }
+        });
       }
     }
 
@@ -9965,13 +10916,15 @@
       }
     }
 
-    // Nút Xóa tất cả ảnh vừa tải lên trong ô upload của Tab Đăng bài (không cần tải lại trang)
+    // Nút Xóa tất cả ảnh vừa tải lên trong ô upload của Tab Đăng bài (không cần tải lại trang + có Hoàn tác 5s)
     document.getElementById("clearUploadedBatchBtn")?.addEventListener("click", () => {
       const hadActive = activeUploadXhrs.size > 0;
       activeUploadXhrs.forEach((xhr) => { try { xhr.abort(); } catch {} });
       activeUploadXhrs.clear();
 
       const postUrlEl = document.getElementById("postUrl");
+      const prevPostUrlVal = postUrlEl ? postUrlEl.value : "";
+      const prevSessionUrls = sessionUploadedUrls.slice();
       if (sessionUploadedUrls.length > 0 && postUrlEl) {
         const uploadedSet = new Set(sessionUploadedUrls);
         const remaining = parseUrlLines(postUrlEl.value).filter((u) => !uploadedSet.has(u));
@@ -9980,14 +10933,25 @@
       const removedCount = sessionUploadedUrls.length;
       sessionUploadedUrls = [];
       const queueEl = document.getElementById("uploadQueue");
+      const prevQueueHtml = queueEl ? queueEl.innerHTML : "";
       if (queueEl) queueEl.innerHTML = "";
       const fileInp = document.getElementById("directUploadInput");
       if (fileInp) fileInp.value = "";
       document.getElementById("uploadPreviewWrap")?.classList.remove("show");
       updatePostModePreviewHint();
 
-      if (removedCount > 0 || hadActive) {
-        showToast(`Đã hủy & xóa toàn bộ ${removedCount || ""} ảnh/video vừa tải lên!`);
+      if (removedCount > 0) {
+        registerUndoAction({
+          message: `Đã xóa ${removedCount} ảnh/video vừa tải lên`,
+          undoFn: async () => {
+            sessionUploadedUrls = prevSessionUrls;
+            if (postUrlEl) postUrlEl.value = prevPostUrlVal;
+            if (queueEl) queueEl.innerHTML = prevQueueHtml;
+            updatePostModePreviewHint();
+          }
+        });
+      } else if (hadActive) {
+        showToast("Đã hủy các tiến trình tải lên đang chạy!");
       } else {
         showToast("Đã làm sạch hàng đợi tải lên!");
       }
@@ -10129,6 +11093,11 @@
         isUploadedInEdit: false
       }));
 
+      const restoreBtn = document.getElementById("openRestoreFromEditBtn");
+      if (restoreBtn) {
+        restoreBtn.style.display = (!post.isTest && items.length > 1) ? "inline-flex" : "none";
+      }
+
       document.getElementById("editPostModalTitle").textContent = `Chỉnh sửa ${formatPostTitle(post)}`;
       const editTypeEl = document.getElementById("editTypeSelect");
       editTypeEl.value = post.type || "auto";
@@ -10141,6 +11110,10 @@
       renderEditPostSlots();
       editPostModal.classList.add("open");
     }
+
+    document.getElementById("openRestoreFromEditBtn")?.addEventListener("click", () => {
+      if (editingPostId) openRestoreMergedModal(editingPostId);
+    });
 
     function closeEditPostModalFn() {
       activeEditUploadXhrs.forEach((x) => { try { x.abort(); } catch {} });
@@ -10156,10 +11129,19 @@
       if (clearBtn) {
         const idx = parseInt(clearBtn.dataset.clearEditSlot, 10);
         if (editingPostSlots[idx]) {
+          const prevSlotState = deepClonePlain(editingPostSlots[idx]);
           editingPostSlots[idx].url = "";
           editingPostSlots[idx].isUploadedInEdit = false;
           renderEditPostSlots();
-          showToast("Đã xóa ảnh lỗi khỏi vị trí này — hãy tải ảnh mới lên thay thế!");
+          registerUndoAction({
+            message: `Đã xóa ảnh ở vị trí ${idx + 1} — hãy tải ảnh mới lên thay thế`,
+            undoFn: async () => {
+              if (editingPostSlots[idx] && prevSlotState) {
+                editingPostSlots[idx] = prevSlotState;
+                renderEditPostSlots();
+              }
+            }
+          });
         }
         return;
       }
@@ -10191,7 +11173,6 @@
       if (!files.length || !editingPostSlots.length) return;
 
       let targetIndices = editingPostSlots.map((s, idx) => (!s.url.trim() ? idx : -1)).filter((i) => i !== -1);
-      // Nếu bài chỉ có đúng 1 mục, cho phép chọn 1 file để thay thế trực tiếp
       if (targetIndices.length === 0 && editingPostSlots.length === 1) {
         targetIndices = [0];
       }
@@ -10236,6 +11217,8 @@
     document.getElementById("editClearUploadedBtn")?.addEventListener("click", () => {
       activeEditUploadXhrs.forEach((x) => { try { x.abort(); } catch {} });
       activeEditUploadXhrs.clear();
+      const prevSlots = deepClonePlain(editingPostSlots);
+      const prevEditUrls = editSessionUploadedUrls.slice();
       document.getElementById("editUploadQueue").innerHTML = "";
       let cleared = 0;
       editingPostSlots.forEach((s) => {
@@ -10247,7 +11230,18 @@
       });
       editSessionUploadedUrls = [];
       renderEditPostSlots();
-      showToast(cleared > 0 ? `Đã xóa ${cleared} ảnh/video vừa tải lên trong khung sửa!` : "Đã làm sạch hàng đợi tải lên!");
+      if (cleared > 0) {
+        registerUndoAction({
+          message: `Đã xóa ${cleared} ảnh/video vừa tải lên trong khung sửa`,
+          undoFn: async () => {
+            editingPostSlots = prevSlots || [];
+            editSessionUploadedUrls = prevEditUrls;
+            renderEditPostSlots();
+          }
+        });
+      } else {
+        showToast("Đã làm sạch hàng đợi tải lên!");
+      }
     });
 
     document.getElementById("editCheckUrlBtn")?.addEventListener("click", () => {
@@ -10273,7 +11267,6 @@
       const oldPost = getPostById(savedId);
       if (!oldPost || !editingPostSlots.length) return;
 
-      // Kiểm tra không còn ô trống nào và tất cả link hợp lệ, đúng bằng số lượng gốc
       for (let i = 0; i < editingPostSlots.length; i++) {
         const u = editingPostSlots[i].url.trim();
         const inpEl = document.querySelector(`[data-slot-url-idx="${i}"]`);
@@ -10287,6 +11280,8 @@
         }
       }
 
+      const snap = capturePostSnapshot(savedId);
+      const labelBefore = getPostLabel(savedId);
       const newType = document.getElementById("editTypeSelect").value;
       const newCaption = document.getElementById("editCaptionInput").value.trim();
       const newPoster = document.getElementById("editPosterInput").value.trim();
@@ -10306,7 +11301,7 @@
         type: newType,
         caption: newCaption,
         poster: newPoster,
-        items: updatedItems.length > 1 || oldPost.isTest ? updatedItems : updatedItems,
+        items: updatedItems,
         isCarousel: updatedItems.length > 1,
         postNumberEnd: oldPost.isTest ? 0 : (updatedItems[updatedItems.length - 1]?.num || oldPost.postNumber)
       };
@@ -10317,15 +11312,23 @@
       }
 
       closeEditPostModalFn();
-      showToast("Đã lưu chỉnh sửa bài viết!");
-      sendTelegramNotify(
-        `✏️ <b>Chỉnh sửa ${escapeHtml(getPostLabel(savedId))}</b>\n` +
-        `• Số mục phương tiện: ${updatedItems.length}\n` +
-        `• Caption mới: "${escapeHtml(newCaption || "(trống)")}"` +
-        (newPoster ? `\n• Ảnh bìa video: ${escapeHtml(newPoster)}` : "") +
-        `\n• Link bài: ${escapeHtml(buildDirectUrl(savedId))}`
-      );
       if (activeDetailPostId === savedId) openPostDetailModal(savedId);
+      registerUndoAction({
+        message: `Đã lưu chỉnh sửa ${labelBefore}`,
+        undoFn: async () => {
+          await restorePostSnapshot(snap);
+          if (activeDetailPostId === savedId) openPostDetailModal(savedId);
+        },
+        commitNotifyFn: () => {
+          sendTelegramNotify(
+            `✏️ <b>Chỉnh sửa ${escapeHtml(getPostLabel(savedId))}</b>\n` +
+            `• Số mục phương tiện: ${updatedItems.length}\n` +
+            `• Caption mới: "${escapeHtml(newCaption || "(trống)")}"` +
+            (newPoster ? `\n• Ảnh bìa video: ${escapeHtml(newPoster)}` : "") +
+            `\n• Link bài: ${escapeHtml(buildDirectUrl(savedId))}`
+          );
+        }
+      });
     });
 
     function openAdminModal() {
@@ -10753,17 +11756,25 @@
         if (!likeLog) return;
         const ok = await askConfirm2D("Chặn lượt truy cập của người đã thả tim mục này?", { title: "Chặn từ nhật ký Tim", okText: "Chặn truy cập", danger: true });
         if (!ok) return;
-        await push(ref(db, "banned"), {
+        const pushedRef = await push(ref(db, "banned"), {
           visitorId: likeLog.authorId || likeLog.authorInfo?.visitorId || "",
           fp: likeLog.authorFp || likeLog.authorInfo?.fp || "",
           reasonText: `Tim tại ${getPostLabel(likeLog.postId)} • IP: ${likeLog.authorInfo?.ip || "Không rõ"}`,
           postLabel: "Chặn từ Tim & Bình luận", bannedAt: Date.now()
         });
-        showToast("Đã chặn thiết bị này!");
-        sendTelegramNotify(
-          `🚫 <b>Chặn người dùng từ nhật ký Tim (${escapeHtml(getPostLabel(likeLog.postId))})</b>\n` +
-          `• IP: <code>${escapeHtml(likeLog.authorInfo?.ip || "Không rõ")}</code> • Mã: <code>${escapeHtml(likeLog.authorId || likeLog.authorInfo?.visitorId || "Không rõ")}</code>`
-        );
+        const banKey = pushedRef.key;
+        registerUndoAction({
+          message: "Đã chặn thiết bị từ nhật ký Tim",
+          undoFn: async () => {
+            if (banKey) await remove(ref(db, `banned/${banKey}`)).catch(() => {});
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🚫 <b>Chặn người dùng từ nhật ký Tim (${escapeHtml(getPostLabel(likeLog.postId))})</b>\n` +
+              `• IP: <code>${escapeHtml(likeLog.authorInfo?.ip || "Không rõ")}</code> • Mã: <code>${escapeHtml(likeLog.authorId || likeLog.authorInfo?.visitorId || "Không rõ")}</code>`
+            );
+          }
+        });
         return;
       }
       const infoBtn = e.target.closest("[data-rc-info]");
@@ -10785,26 +11796,41 @@
         const ok = await askConfirm2D("Xác nhận xóa bình luận này?", { title: "Xóa bình luận", okText: "Xóa", danger: true });
         if (!ok) return;
         const parts = delBtn.dataset.rcDel.split("|");
-        let deletedText = "", authorId = "", authorIp = "";
+        let deletedText = "", authorId = "", authorIp = "", savedNode = null, savedMetaNode = null;
         if (parts[0] === "comment") {
-          const cObj = commentsData[parts[1]]?.[parts[2]];
+          savedNode = deepClonePlain(commentsData[parts[1]]?.[parts[2]]);
+          savedMetaNode = deepClonePlain(adminCommentMeta[parts[1]]?.[parts[2]]);
           const cMeta = getCommentMeta(parts[1], parts[2]);
-          deletedText = cObj?.text || ""; authorId = cMeta.authorId || ""; authorIp = cMeta.authorInfo?.ip || "";
+          deletedText = savedNode?.text || ""; authorId = cMeta.authorId || ""; authorIp = cMeta.authorInfo?.ip || "";
           await remove(ref(db, `comments/${parts[1]}/${parts[2]}`));
           remove(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}`)).catch(() => {});
         } else {
-          const rObj = commentsData[parts[1]]?.[parts[2]]?.replies?.[parts[3]];
+          savedNode = deepClonePlain(commentsData[parts[1]]?.[parts[2]]?.replies?.[parts[3]]);
+          savedMetaNode = deepClonePlain(adminCommentMeta[parts[1]]?.[parts[2]]?.replies?.[parts[3]]);
           const rMeta = getCommentMeta(parts[1], parts[2], parts[3]);
-          deletedText = rObj?.text || ""; authorId = rMeta.authorId || ""; authorIp = rMeta.authorInfo?.ip || "";
+          deletedText = savedNode?.text || ""; authorId = rMeta.authorId || ""; authorIp = rMeta.authorInfo?.ip || "";
           await remove(ref(db, `comments/${parts[1]}/${parts[2]}/replies/${parts[3]}`));
           remove(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}/replies/${parts[3]}`)).catch(() => {});
         }
-        showToast("Đã xóa bình luận.");
-        sendTelegramNotify(
-          `🗑️ <b>Xóa ${parts[0] === "comment" ? "bình luận" : "câu trả lời"} tại ${escapeHtml(getPostLabel(parts[1]))}</b>\n` +
-          `• Nội dung: "${escapeHtml(deletedText)}"\n` +
-          `• Tác giả: <code>${escapeHtml(authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(authorIp || "Không rõ")}</code>)`
-        );
+        registerUndoAction({
+          message: `Đã xóa ${parts[0] === "comment" ? "bình luận" : "câu trả lời"}`,
+          undoFn: async () => {
+            if (parts[0] === "comment") {
+              if (savedNode) await set(ref(db, `comments/${parts[1]}/${parts[2]}`), savedNode);
+              if (savedMetaNode) await set(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}`), savedMetaNode).catch(() => {});
+            } else {
+              if (savedNode) await set(ref(db, `comments/${parts[1]}/${parts[2]}/replies/${parts[3]}`), savedNode);
+              if (savedMetaNode) await set(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}/replies/${parts[3]}`), savedMetaNode).catch(() => {});
+            }
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🗑️ <b>Xóa ${parts[0] === "comment" ? "bình luận" : "câu trả lời"} tại ${escapeHtml(getPostLabel(parts[1]))}</b>\n` +
+              `• Nội dung: "${escapeHtml(deletedText)}"\n` +
+              `• Tác giả: <code>${escapeHtml(authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(authorIp || "Không rõ")}</code>)`
+            );
+          }
+        });
         return;
       }
       const banBtn = e.target.closest("[data-rc-ban]");
@@ -10812,28 +11838,44 @@
         const ok = await askConfirm2D("Xóa bình luận này <b>VÀ CHẶN</b> lượt truy cập của người viết?", { title: "Xóa & Chặn truy cập", okText: "Xóa & Chặn", danger: true });
         if (!ok) return;
         const parts = banBtn.dataset.rcBan.split("|");
-        let deletedText = "", authorId = "", authorIp = "";
+        let deletedText = "", authorId = "", authorIp = "", savedNode = null, savedMetaNode = null, banKey = null;
         if (parts[0] === "comment") {
-          const cObj = commentsData[parts[1]]?.[parts[2]];
+          savedNode = deepClonePlain(commentsData[parts[1]]?.[parts[2]]);
+          savedMetaNode = deepClonePlain(adminCommentMeta[parts[1]]?.[parts[2]]);
           const cMeta = getCommentMeta(parts[1], parts[2]);
-          deletedText = cObj?.text || ""; authorId = cMeta.authorId || ""; authorIp = cMeta.authorInfo?.ip || "";
-          if (cObj) await banUserFromComment(cMeta.authorId, cMeta.authorFp, cObj.text, parts[1]);
+          deletedText = savedNode?.text || ""; authorId = cMeta.authorId || ""; authorIp = cMeta.authorInfo?.ip || "";
+          if (savedNode) banKey = await banUserFromComment(cMeta.authorId, cMeta.authorFp, savedNode.text, parts[1]);
           await remove(ref(db, `comments/${parts[1]}/${parts[2]}`));
           remove(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}`)).catch(() => {});
         } else {
-          const rObj = commentsData[parts[1]]?.[parts[2]]?.replies?.[parts[3]];
+          savedNode = deepClonePlain(commentsData[parts[1]]?.[parts[2]]?.replies?.[parts[3]]);
+          savedMetaNode = deepClonePlain(adminCommentMeta[parts[1]]?.[parts[2]]?.replies?.[parts[3]]);
           const rMeta = getCommentMeta(parts[1], parts[2], parts[3]);
-          deletedText = rObj?.text || ""; authorId = rMeta.authorId || ""; authorIp = rMeta.authorInfo?.ip || "";
-          if (rObj) await banUserFromComment(rMeta.authorId, rMeta.authorFp, rObj.text, parts[1]);
+          deletedText = savedNode?.text || ""; authorId = rMeta.authorId || ""; authorIp = rMeta.authorInfo?.ip || "";
+          if (savedNode) banKey = await banUserFromComment(rMeta.authorId, rMeta.authorFp, savedNode.text, parts[1]);
           await remove(ref(db, `comments/${parts[1]}/${parts[2]}/replies/${parts[3]}`));
           remove(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}/replies/${parts[3]}`)).catch(() => {});
         }
-        showToast("Đã xóa và chặn truy cập!");
-        sendTelegramNotify(
-          `🚫 <b>Xóa &amp; Chặn ${parts[0] === "comment" ? "người bình luận" : "người trả lời"} tại ${escapeHtml(getPostLabel(parts[1]))}</b>\n` +
-          `• Nội dung: "${escapeHtml(deletedText)}"\n` +
-          `• Tác giả: <code>${escapeHtml(authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(authorIp || "Không rõ")}</code>)`
-        );
+        registerUndoAction({
+          message: `Đã xóa & chặn ${parts[0] === "comment" ? "người bình luận" : "người trả lời"}`,
+          undoFn: async () => {
+            if (banKey) await remove(ref(db, `banned/${banKey}`)).catch(() => {});
+            if (parts[0] === "comment") {
+              if (savedNode) await set(ref(db, `comments/${parts[1]}/${parts[2]}`), savedNode);
+              if (savedMetaNode) await set(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}`), savedMetaNode).catch(() => {});
+            } else {
+              if (savedNode) await set(ref(db, `comments/${parts[1]}/${parts[2]}/replies/${parts[3]}`), savedNode);
+              if (savedMetaNode) await set(ref(db, `adminCommentMeta/${parts[1]}/${parts[2]}/replies/${parts[3]}`), savedMetaNode).catch(() => {});
+            }
+          },
+          commitNotifyFn: () => {
+            sendTelegramNotify(
+              `🚫 <b>Xóa &amp; Chặn ${parts[0] === "comment" ? "người bình luận" : "người trả lời"} tại ${escapeHtml(getPostLabel(parts[1]))}</b>\n` +
+              `• Nội dung: "${escapeHtml(deletedText)}"\n` +
+              `• Tác giả: <code>${escapeHtml(authorId || "Không rõ")}</code> (IP: <code>${escapeHtml(authorIp || "Không rõ")}</code>)`
+            );
+          }
+        });
       }
     });
 
