@@ -928,27 +928,45 @@
       .comments-section .comments-list { flex: 1; }
 
       .feed.grid-mode { grid-template-columns: repeat(5, 1fr); gap: 14px; }
-      .modal-box.post-detail-box { width: min(94vw, 1120px); max-width: min(94vw, 1120px); }
+      #postDetailModal { gap: 14px; padding: 16px; }
+      #postDetailModal #postDetailNavBar { display: none !important; }
+      .modal-box.post-detail-box {
+        width: min(calc(100vw - 148px), 1080px); max-width: min(calc(100vw - 148px), 1080px);
+        height: min(88vh, 770px); max-height: min(88vh, 770px);
+        overflow: visible; display: flex; flex-direction: column;
+      }
+      #postDetailBody {
+        width: 100%; height: 100%; min-height: 0; display: flex;
+      }
       #postDetailModal .post-card {
-        width: 100%;
-        grid-template-columns: minmax(0, 1fr) 372px;
-        max-height: min(86vh, 760px); min-height: 460px;
+        width: 100%; height: 100%;
+        max-height: 100%; min-height: 0; margin: 0;
+        grid-template-columns: minmax(0, 1fr) 384px;
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        overflow: hidden;
       }
       #postDetailModal .post-media {
-        max-height: min(86vh, 760px); max-width: none;
-        min-width: 320px; padding: 14px;
+        height: 100%; max-height: 100%; min-height: 0; max-width: none;
+        min-width: 0; padding: 14px;
       }
       #postDetailModal .post-media.is-embed { width: 100%; }
       #postDetailModal .post-media > img,
       #postDetailModal .post-media > video,
       #postDetailModal .post-media > .video-poster-wrap,
       #postDetailModal .post-media > .video-poster-wrap img {
-        max-height: calc(min(86vh, 760px) - 28px);
+        max-height: calc(min(88vh, 770px) - 34px);
         max-width: 100%;
       }
       #postDetailModal .post-media > video.portrait-video {
-        height: calc(min(86vh, 760px) - 28px);
+        height: calc(min(88vh, 770px) - 34px);
         width: auto;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .grid-tile {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 150px;
       }
     }
 
@@ -1746,7 +1764,8 @@
         gap: 8px;
       }
       #postDetailModal .media-collage {
-        height: clamp(410px, 66vh, 700px);
+        height: 100%;
+        max-height: calc(min(88vh, 770px) - 28px);
       }
     }
 
@@ -2275,7 +2294,7 @@
     }
     .lb-side-comment-bar .comment-form { margin-bottom: 0; }
 
-    /* ===== GIAO DIỆN XEM ẢNH BÀI ĐĂNG TRÊN ĐIỆN THOẠI (KIỂU APP FACEBOOK MOBILE — KHÔNG CO ÉP FLEXBOX) ===== */
+    /* ===== GIAO DIỆN XEM ẢNH BÀI ĐĂNG TRÊN ĐIỆN THOẠI (ĐỒNG ĐỀU, CÂN ĐỐI & THẨM MỸ CẢ KHI ĐANG TẢI LẪN TẢI XONG) ===== */
     .mobile-media-sheet {
       position: fixed; inset: 0; z-index: 2560;
       background: var(--nb-bg);
@@ -2305,16 +2324,16 @@
       display: block;
       overflow-y: auto; overflow-x: hidden;
       overflow-anchor: auto;
-      padding: 12px 10px 48px;
+      padding: 12px 12px 48px;
       -webkit-overflow-scrolling: touch;
     }
     .mms-post-summary {
+      max-width: 600px; margin: 0 auto 14px;
       background: var(--nb-surface);
       border: 2.5px solid var(--nb-ink);
-      border-radius: 12px;
-      box-shadow: 3px 3px 0 var(--nb-ink);
+      border-radius: 14px;
+      box-shadow: 3.5px 3.5px 0 var(--nb-ink);
       overflow: hidden;
-      margin-bottom: 14px;
     }
     .mms-post-summary-head {
       padding: 11px 13px 9px;
@@ -2326,18 +2345,18 @@
     }
     .mms-post-summary-actions,
     .mms-item-actions {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
-      padding: 8px 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 9px 10px;
       border-top: 2px solid var(--nb-ink);
       background: var(--nb-surface);
     }
     .mms-item-card {
+      max-width: 600px; margin: 0 auto 16px;
       background: var(--nb-surface);
       border: 2.5px solid var(--nb-ink);
-      border-radius: 12px;
-      box-shadow: 3px 3px 0 var(--nb-ink);
+      border-radius: 14px;
+      box-shadow: 3.5px 3.5px 0 var(--nb-ink);
       overflow: hidden;
-      margin-bottom: 14px;
     }
     .mms-item-card.highlight {
       box-shadow: 0 0 0 3.5px var(--nb-cyan), 4px 4px 0 var(--nb-ink);
@@ -2349,48 +2368,192 @@
       border-bottom: 2px solid var(--nb-ink);
     }
     .mms-item-label-group {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      font-size: 0.82rem; font-weight: 800;
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0;
+      font-size: 0.84rem; font-weight: 800; color: var(--nb-ink);
+    }
+    .mms-stt-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 25px; padding: 0 9px; border-radius: 7px;
+      background: var(--nb-yellow); color: var(--nb-ink);
+      border: 1.8px solid var(--nb-ink); box-shadow: 1.5px 1.5px 0 var(--nb-ink);
+      font-size: 0.78rem; font-weight: 800; line-height: 1;
+    }
+    .mms-kind-label {
+      font-size: 0.82rem; font-weight: 800; color: var(--nb-ink);
     }
     .mms-item-tools {
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .mms-tool-btn {
+      height: 31px; padding: 0 10px; border-radius: 8px;
+      background: var(--nb-surface); color: var(--nb-ink);
+      border: 1.8px solid var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink);
+      font-size: 0.76rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap;
+    }
+    .mms-tool-btn:hover { background: var(--nb-yellow-soft); }
+    .mms-tool-btn.icon-only {
+      width: 31px; padding: 0; font-size: 1rem;
     }
     .mms-item-media {
       position: relative;
       width: 100%;
-      min-height: 0;
+      min-height: 190px;
       background: var(--nb-media-bg);
       display: flex; align-items: center; justify-content: center;
-      padding: 0;
+      padding: 10px;
+      overflow: hidden;
     }
     .mms-item-media.has-nb-loader {
-      min-height: 230px;
+      min-height: 256px;
       aspect-ratio: 4 / 3;
-      background: #F5EFE2;
+      padding: 16px;
+      background: linear-gradient(180deg, #FBF6EA 0%, #F3EAD6 100%);
+    }
+    .mms-item-media.has-nb-loader::before {
+      content: "";
+      position: absolute; inset: 11px;
+      border: 2px dashed rgba(18, 18, 18, 0.16);
+      border-radius: 10px;
+      pointer-events: none;
     }
     .mms-item-media .nb-media-loader {
-      position: relative;
-      margin: auto;
-      box-shadow: 2.5px 2.5px 0 var(--nb-ink);
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      width: min(228px, calc(100% - 48px));
+      box-shadow: 3px 3px 0 var(--nb-ink);
+      z-index: 4;
     }
     .mms-item-media img,
     .mms-item-media video {
-      width: 100%; max-width: 100%;
-      height: auto; max-height: none;
-      display: block; border: none; border-radius: 0;
-      box-shadow: none;
+      width: auto; height: auto;
+      max-width: 100%; max-height: 72vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+      border: 2px solid var(--nb-ink);
+      box-shadow: 3px 3px 0 var(--nb-ink);
+      background: var(--nb-surface);
+      transition: opacity 0.18s ease;
     }
     .mms-item-media img.is-media-loading,
     .mms-item-media video.is-media-loading {
       position: absolute !important;
       width: 1px !important; height: 1px !important;
       opacity: 0 !important;
+      pointer-events: none !important;
     }
     .mms-item-caption {
       padding: 8px 12px;
       font-size: 0.85rem; background: #FFFDF7;
       border-top: 1.5px dashed rgba(18, 18, 18, 0.2);
       white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* ===== PC MODAL CHI TIẾT TỪ LƯỚI: GỘP NÚT TRƯỚC / SAU VÀO CÙNG 1 MÀN HÌNH KHÔNG CẦN CUỘN ===== */
+    .detail-side-arrow {
+      display: none;
+      width: 46px; height: 54px; flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--nb-surface); color: var(--nb-ink);
+      border: 2.5px solid var(--nb-ink);
+      box-shadow: 3.5px 3.5px 0 #000000;
+      font-size: 1.85rem; font-weight: 800; line-height: 1;
+      cursor: pointer; align-items: center; justify-content: center;
+      z-index: 2420;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .detail-side-arrow:hover:not(:disabled) {
+      background: var(--nb-yellow);
+      transform: translate(-1px, -1px);
+    }
+    .detail-side-arrow:disabled {
+      opacity: 0.28; cursor: not-allowed; box-shadow: none;
+    }
+    @media (min-width: 1024px) {
+      .detail-side-arrow.visible { display: inline-flex; }
+    }
+    .detail-inline-nav {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 9px; padding-top: 8px;
+      border-top: 1.5px dashed rgba(18, 18, 18, 0.2);
+      width: 100%;
+    }
+    @media (min-width: 1024px) {
+      #postDetailModal .post-head {
+        flex-wrap: wrap;
+      }
+      #postDetailModal .detail-inline-nav.visible {
+        display: flex;
+      }
+    }
+    @media (max-width: 1023px) {
+      .modal-box.post-detail-box #postDetailNavBar {
+        position: sticky; top: 0; z-index: 15;
+      }
+    }
+    .detail-inline-nav-btn {
+      height: 28px; padding: 0 10px; border-radius: 7px;
+      background: var(--nb-yellow-soft); color: var(--nb-ink);
+      border: 1.5px solid var(--nb-ink); box-shadow: 1.5px 1.5px 0 var(--nb-ink);
+      font-size: 0.75rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .detail-inline-nav-btn:hover:not(:disabled) { background: var(--nb-yellow); }
+    .detail-inline-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+    .detail-inline-nav-count {
+      font-size: 0.75rem; font-weight: 800; color: var(--nb-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== PHÂN TRANG NỐI TIẾP MƯỢT TRÊN ĐIỆN THOẠI (KHÔNG ĐẨY LÊN ĐẦU TRANG & KHÔNG TẢI LẠI ẢNH CŨ) ===== */
+    .mobile-page-divider {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin: 6px 0 2px;
+      font-size: 0.76rem; font-weight: 800; color: var(--nb-muted);
+    }
+    .mobile-page-divider::before,
+    .mobile-page-divider::after {
+      content: ""; flex: 1; height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(18,18,18,0.22) 0 6px, transparent 6px 11px);
+    }
+    .mobile-page-divider span {
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--nb-surface); color: var(--nb-ink);
+      border: 1.5px solid var(--nb-ink); box-shadow: 1.5px 1.5px 0 var(--nb-ink);
+      white-space: nowrap;
+    }
+    .mobile-progressive-wrap {
+      width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .mobile-load-next-btn {
+      width: 100%; max-width: 460px;
+      padding: 12px 16px; border-radius: 12px;
+      background: var(--nb-yellow); color: var(--nb-ink);
+      border: 2.5px solid var(--nb-ink); box-shadow: 3.5px 3.5px 0 var(--nb-ink);
+      font-size: 0.9rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .mobile-load-next-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 2px 2px 0 var(--nb-ink);
+    }
+    .mobile-quick-jump-row {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px;
+      width: 100%;
+    }
+    .mobile-scroll-top-btn {
+      height: 34px; padding: 0 11px; border-radius: 8px;
+      background: var(--nb-surface); color: var(--nb-ink);
+      border: 2px solid var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink);
+      font-size: 0.76rem; font-weight: 800; cursor: pointer;
     }
 
     /* NGĂN KÉO BÌNH LUẬN RIÊNG TRÊN MOBILE (KHI BẤM NÚT BÌNH LUẬN Ở 1 ẢNH) */
@@ -2777,8 +2940,9 @@
     </div>
   </div>
 
-  <!-- MODAL XEM CHI TIẾT TỪ LƯỚI -->
+  <!-- MODAL XEM CHI TIẾT TỪ LƯỚI (TRÊN PC: GỘP GỌN TRONG 1 KHUNG HÌNH KÈM NÚT TRƯỚC/SAU KHÔNG CẦN CUỘN) -->
   <div class="modal-backdrop" id="postDetailModal">
+    <button type="button" class="detail-side-arrow prev" id="detailSidePrevBtn" title="Bài trước (←)">&lsaquo;</button>
     <div class="modal-box post-detail-box">
       <div class="detail-nav-bar" id="postDetailNavBar">
         <button type="button" class="detail-nav-btn" id="detailPrevBtn" title="Bài trước (←)">&lsaquo; Bài trước</button>
@@ -2787,6 +2951,7 @@
       </div>
       <div id="postDetailBody"></div>
     </div>
+    <button type="button" class="detail-side-arrow next" id="detailSideNextBtn" title="Bài sau (→)">&rsaquo;</button>
   </div>
 
   <!-- MODAL XEM THÔNG TIN HỮU DỤNG (QTV) -->
@@ -6487,17 +6652,22 @@
       const targetEl = wrapEl || img;
       if (img.complete && img.naturalWidth > 0) {
         targetEl.classList.remove("is-media-loading");
+        container.classList.remove("has-nb-loader");
         return;
       }
       targetEl.classList.add("is-media-loading");
       const loaderEl = showLoader ? createMediaLoaderEl(kind, label, compact) : null;
-      if (loaderEl) container.appendChild(loaderEl);
+      if (loaderEl) {
+        container.classList.add("has-nb-loader");
+        container.appendChild(loaderEl);
+      }
 
       let settled = false;
       const finish = () => {
         if (settled) return;
         settled = true;
         targetEl.classList.remove("is-media-loading");
+        container.classList.remove("has-nb-loader");
         if (loaderEl) loaderEl.remove();
       };
 
@@ -6517,16 +6687,23 @@
     }
 
     function bindVideoWithLoader(container, vid, { label = "Đang tải video...", compact = false, showLoader = true, onFatalError = null } = {}) {
-      if (vid.readyState >= 1) return;
+      if (vid.readyState >= 1) {
+        container.classList.remove("has-nb-loader");
+        return;
+      }
       vid.classList.add("is-media-loading");
       const loaderEl = showLoader ? createMediaLoaderEl("video", label, compact) : null;
-      if (loaderEl) container.appendChild(loaderEl);
+      if (loaderEl) {
+        container.classList.add("has-nb-loader");
+        container.appendChild(loaderEl);
+      }
 
       let settled = false;
       const finish = () => {
         if (settled) return;
         settled = true;
         vid.classList.remove("is-media-loading");
+        container.classList.remove("has-nb-loader");
         if (loaderEl) loaderEl.remove();
       };
 
@@ -6543,8 +6720,12 @@
 
     function bindIframeWithLoader(iframeWrap, iframeEl, label = "Đang tải video...") {
       const loaderEl = createMediaLoaderEl("video", label, false);
+      iframeWrap.classList.add("has-nb-loader");
       iframeWrap.appendChild(loaderEl);
-      const done = () => loaderEl.remove();
+      const done = () => {
+        iframeWrap.classList.remove("has-nb-loader");
+        loaderEl.remove();
+      };
       iframeEl.addEventListener("load", done, { once: true });
       setTimeout(done, 4500);
     }
@@ -6848,6 +7029,13 @@
       ` : "";
 
       const closeModalBtnHtml = isDetailModal ? `<button type="button" class="modal-close" data-close-detail-modal title="Đóng">&times;</button>` : "";
+      const inlineDetailNavHtml = isDetailModal ? `
+        <div class="detail-inline-nav" data-detail-inline-nav>
+          <button type="button" class="detail-inline-nav-btn" data-detail-nav-delta="-1" title="Bài trước (←)">&lsaquo; Bài trước</button>
+          <span class="detail-inline-nav-count" data-detail-inline-info></span>
+          <button type="button" class="detail-inline-nav-btn" data-detail-nav-delta="1" title="Bài sau (→)">Bài sau &rsaquo;</button>
+        </div>
+      ` : "";
 
       card.innerHTML = `
         <div class="post-head">
@@ -6860,6 +7048,7 @@
             <div class="post-meta">${formatTime(post.createdAt)}</div>
           </div>
           <div class="post-head-right">${adminMenuHtml}${closeModalBtnHtml}</div>
+          ${inlineDetailNavHtml}
         </div>
         ${post.caption ? `<div class="post-caption">${escapeHtml(post.caption)}</div>` : ""}
         <div class="post-media"></div>
@@ -7020,19 +7209,46 @@
       return tile;
     }
 
-    // ===== MODAL XEM CHI TIẾT & CHUYỂN BÀI TRƯỚC / SAU =====
+    // ===== MODAL XEM CHI TIẾT & CHUYỂN BÀI TRƯỚC / SAU (GỘP TRONG 1 MÀN HÌNH TRÊN PC) =====
+    const detailSidePrevBtn = document.getElementById("detailSidePrevBtn");
+    const detailSideNextBtn = document.getElementById("detailSideNextBtn");
+
     function updateDetailNavUI() {
-      if (!activeDetailPostId || !postDetailNavBar) return;
+      if (!activeDetailPostId) return;
       const list = getFilteredPosts();
       const idx = list.findIndex((p) => p.id === activeDetailPostId);
-      if (idx === -1 || list.length <= 1) {
-        postDetailNavBar.style.display = "none";
-        return;
+      const hasMultiple = idx !== -1 && list.length > 1;
+      const isFirst = idx <= 0;
+      const isLast = idx >= list.length - 1;
+
+      if (postDetailNavBar) {
+        postDetailNavBar.style.display = hasMultiple ? "flex" : "none";
+        detailPrevBtn.disabled = isFirst;
+        detailNextBtn.disabled = isLast;
+        if (hasMultiple) {
+          detailNavInfo.textContent = `${formatPostTitle(list[idx])} (${idx + 1} / ${list.length})`;
+        }
       }
-      postDetailNavBar.style.display = "flex";
-      detailPrevBtn.disabled = idx <= 0;
-      detailNextBtn.disabled = idx >= list.length - 1;
-      detailNavInfo.textContent = `${formatPostTitle(list[idx])} (${idx + 1} / ${list.length})`;
+
+      if (detailSidePrevBtn) {
+        detailSidePrevBtn.classList.toggle("visible", hasMultiple);
+        detailSidePrevBtn.disabled = isFirst;
+      }
+      if (detailSideNextBtn) {
+        detailSideNextBtn.classList.toggle("visible", hasMultiple);
+        detailSideNextBtn.disabled = isLast;
+      }
+
+      const inlineNav = postDetailBody?.querySelector("[data-detail-inline-nav]");
+      if (inlineNav) {
+        inlineNav.classList.toggle("visible", hasMultiple);
+        const pBtn = inlineNav.querySelector('[data-detail-nav-delta="-1"]');
+        const nBtn = inlineNav.querySelector('[data-detail-nav-delta="1"]');
+        const infoEl = inlineNav.querySelector("[data-detail-inline-info]");
+        if (pBtn) pBtn.disabled = isFirst;
+        if (nBtn) nBtn.disabled = isLast;
+        if (infoEl && hasMultiple) infoEl.textContent = `Bài ${idx + 1} / ${list.length}`;
+      }
     }
 
     function navigateDetailModal(delta) {
@@ -7062,12 +7278,16 @@
       cleanupMediaInContainer(postDetailBody);
       postDetailBody.innerHTML = "";
       activeDetailPostId = null;
+      if (detailSidePrevBtn) detailSidePrevBtn.classList.remove("visible");
+      if (detailSideNextBtn) detailSideNextBtn.classList.remove("visible");
       postDetailModal.classList.remove("open");
       document.body.style.overflow = "";
     }
 
     detailPrevBtn.addEventListener("click", () => navigateDetailModal(-1));
     detailNextBtn.addEventListener("click", () => navigateDetailModal(1));
+    detailSidePrevBtn?.addEventListener("click", (e) => { e.stopPropagation(); navigateDetailModal(-1); });
+    detailSideNextBtn?.addEventListener("click", (e) => { e.stopPropagation(); navigateDetailModal(1); });
 
     // Vuốt ngang trên Modal xem chi tiết để chuyển bài
     let detailSwStartX = 0, detailSwStartY = 0, detailSwActive = false;
@@ -7094,6 +7314,40 @@
       if (e.target === postDetailModal || e.target.closest("[data-close-detail-modal]")) closePostDetailModal();
     });
 
+    // ===== PHÂN TRANG THÔNG MINH: PC PHÂN TRANG NHANH — ĐIỆN THOẠI NỐI TIẾP MƯỢT KHÔNG NHẢY LÊN ĐẦU TRANG & KHÔNG TẢI LẠI ẢNH =====
+    let mobileEndPage = 1;
+    let lastRenderedTotalPages = 1;
+    let lastComputedFeedState = null;
+    const prefetchedThumbUrls = new Set();
+    let prefetchIdleTimer = null;
+
+    function isMobileFeedViewport() {
+      return !window.matchMedia("(min-width: 1024px)").matches;
+    }
+
+    function resetFeedPagination() {
+      currentPage = 1;
+      mobileEndPage = 1;
+    }
+
+    function prefetchUrlsQuietly(urls) {
+      if (!urls || !urls.length) return;
+      if (prefetchIdleTimer) clearTimeout(prefetchIdleTimer);
+      prefetchIdleTimer = setTimeout(() => {
+        urls.forEach((u) => {
+          if (!u || prefetchedThumbUrls.has(u)) return;
+          if (prefetchedThumbUrls.size > 140) {
+            const firstKey = prefetchedThumbUrls.values().next().value;
+            if (firstKey) prefetchedThumbUrls.delete(firstKey);
+          }
+          prefetchedThumbUrls.add(u);
+          const pre = new Image();
+          pre.decoding = "async";
+          pre.src = u;
+        });
+      }, 220);
+    }
+
     function getPageNumbers(current, total) {
       if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
       const pages = [1];
@@ -7104,25 +7358,136 @@
       return pages;
     }
 
-    function renderPaginationBar(container, totalPages) {
-      if (totalPages <= 1) { container.style.display = "none"; container.innerHTML = ""; return; }
-      container.style.display = "flex";
-      const pages = getPageNumbers(currentPage, totalPages);
-      let html = `<button type="button" class="page-btn" data-goto-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""} title="Trang trước">&lsaquo;</button>`;
+    function buildPageChipsHtml(activeStart, activeEnd, totalPages) {
+      const pages = getPageNumbers(activeEnd, totalPages);
+      let html = `<button type="button" class="page-btn" data-goto-page="${Math.max(1, activeStart - 1)}" ${activeStart <= 1 ? "disabled" : ""} title="Trang trước">&lsaquo;</button>`;
       pages.forEach((p) => {
         if (p === "...") html += `<span class="page-ellipsis">&hellip;</span>`;
-        else html += `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-goto-page="${p}">${p}</button>`;
+        else {
+          const isInRange = p >= activeStart && p <= activeEnd;
+          html += `<button type="button" class="page-btn ${isInRange ? "active" : ""}" data-goto-page="${p}">${p}</button>`;
+        }
       });
-      html += `<button type="button" class="page-btn" data-goto-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""} title="Trang sau">&rsaquo;</button>`;
-      container.innerHTML = html;
+      html += `<button type="button" class="page-btn" data-goto-page="${Math.min(totalPages, activeEnd + 1)}" ${activeEnd >= totalPages ? "disabled" : ""} title="Trang sau">&rsaquo;</button>`;
+      return html;
+    }
+
+    function renderPaginationBar(container, totalPages) {
+      if (totalPages <= 1) { container.style.display = "none"; container.innerHTML = ""; return; }
+      const onMobile = isMobileFeedViewport();
+      const endP = onMobile ? Math.max(currentPage, Math.min(mobileEndPage, totalPages)) : currentPage;
+
+      if (onMobile && container === paginationBottom) {
+        container.style.display = "flex";
+        const hasNext = endP < totalPages;
+        const unitLabel = viewMode === "grid" ? "mục" : "bài";
+        const shownCount = lastComputedFeedState
+          ? Math.min(lastComputedFeedState.totalUnits, endP * lastComputedFeedState.perPage) - ((currentPage - 1) * lastComputedFeedState.perPage)
+          : 0;
+        const totalUnits = lastComputedFeedState ? lastComputedFeedState.totalUnits : 0;
+
+        container.innerHTML = `
+          <div class="mobile-progressive-wrap">
+            ${hasNext ? `
+              <button type="button" class="mobile-load-next-btn" data-append-next-mobile="1">
+                <span>↓ Xem tiếp Trang ${endP + 1} / ${totalPages}</span>
+              </button>
+            ` : ""}
+            <div class="mobile-quick-jump-row">
+              ${buildPageChipsHtml(currentPage, endP, totalPages)}
+              <button type="button" class="mobile-scroll-top-btn" data-scroll-feed-top="1" title="Cuộn về đầu danh sách">↑ Đầu danh sách</button>
+            </div>
+            <div style="font-size:0.75rem;font-weight:700;color:var(--nb-muted);">
+              Đang hiển thị ${shownCount} / ${totalUnits} ${unitLabel} ${currentPage === endP ? `(Trang ${currentPage}/${totalPages})` : `(Trang ${currentPage} → ${endP} / ${totalPages})`}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.style.display = "flex";
+      container.innerHTML = buildPageChipsHtml(currentPage, endP, totalPages);
+    }
+
+    function scrollFeedControlsIntoViewInstant() {
+      const anchor = document.getElementById("feedControlsBar") || feedEl;
+      if (anchor) {
+        const y = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 10);
+        window.scrollTo({ top: y, behavior: "auto" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    }
+
+    function appendNextMobilePage() {
+      if (!lastComputedFeedState) return false;
+      const { filtered, gridEntries, perPage, totalPages, exactNum } = lastComputedFeedState;
+      if (mobileEndPage >= totalPages) return false;
+
+      mobileEndPage += 1;
+      const start = (mobileEndPage - 1) * perPage;
+      const frag = document.createDocumentFragment();
+
+      const divider = document.createElement("div");
+      divider.className = "mobile-page-divider";
+      divider.innerHTML = `<span>Trang ${mobileEndPage} / ${totalPages}</span>`;
+      frag.appendChild(divider);
+
+      if (viewMode === "grid") {
+        if (gridEntries) {
+          gridEntries.slice(start, start + perPage).forEach(({ post, item }) => {
+            frag.appendChild(createGridTile(post, item, exactNum));
+          });
+        } else {
+          filtered.slice(start, start + perPage).forEach((post) => {
+            frag.appendChild(createGridTile(post, null, exactNum));
+          });
+        }
+      } else {
+        filtered.slice(start, start + perPage).forEach((post) => {
+          frag.appendChild(createPostCard(post, false, exactNum));
+        });
+      }
+
+      feedEl.appendChild(frag);
+      renderPaginationBar(paginationTop, totalPages);
+      renderPaginationBar(paginationBottom, totalPages);
+      schedulePrefetchForNextPage();
+      return true;
     }
 
     function handlePaginationClick(e) {
+      const appendBtn = e.target.closest("[data-append-next-mobile]");
+      if (appendBtn) {
+        appendNextMobilePage();
+        return;
+      }
+      const topBtn = e.target.closest("[data-scroll-feed-top]");
+      if (topBtn) {
+        scrollFeedControlsIntoViewInstant();
+        return;
+      }
       const btn = e.target.closest("[data-goto-page]");
-      if (btn && !btn.disabled && !btn.classList.contains("active")) {
-        currentPage = parseInt(btn.dataset.gotoPage, 10);
+      if (btn && !btn.disabled) {
+        const targetP = parseInt(btn.dataset.gotoPage, 10);
+        if (!targetP || Number.isNaN(targetP)) return;
+        const onMobile = isMobileFeedViewport();
+        // Trên điện thoại: nếu bấm sang trang kế tiếp ngay sau trang cuối đang mở -> nối tiếp mượt ngay bên dưới, KHÔNG nhảy lên đầu và KHÔNG tải lại ảnh cũ!
+        if (onMobile && targetP === mobileEndPage + 1) {
+          appendNextMobilePage();
+          return;
+        }
+        if (!onMobile && targetP === currentPage) return;
+        if (onMobile && targetP === currentPage && mobileEndPage === currentPage) return;
+
+        currentPage = targetP;
+        mobileEndPage = targetP;
         renderFeed();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (onMobile) {
+          scrollFeedControlsIntoViewInstant();
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       }
     }
     paginationTop.addEventListener("click", handlePaginationClick);
@@ -7203,16 +7568,18 @@
     document.getElementById("gridSelectAllPageBtn")?.addEventListener("click", () => {
       if (!isAdmin || !gridSelectMode) return;
       feedEl.querySelectorAll("[data-toggle-select-post]").forEach((el) => {
-        if (el.dataset.toggleSelectPost) selectedGridPostIds.add(el.dataset.toggleSelectPost);
+        if (el.dataset.toggleSelectPost) {
+          selectedGridPostIds.add(el.dataset.toggleSelectPost);
+          el.classList.add("is-selected");
+        }
       });
       syncGridSelectUI();
-      renderFeed();
     });
 
     document.getElementById("gridClearSelectBtn")?.addEventListener("click", () => {
       selectedGridPostIds.clear();
+      feedEl.querySelectorAll(".grid-tile.is-selected").forEach((el) => el.classList.remove("is-selected"));
       syncGridSelectUI();
-      renderFeed();
     });
 
     document.getElementById("gridBulkHideBtn")?.addEventListener("click", async () => {
@@ -7533,7 +7900,7 @@
         selectedGridPostIds.clear();
         // Giữ nguyên chế độ Chọn nhiều đang bật
         syncGridSelectUI();
-        currentPage = 1;
+        resetFeedPagination();
         renderFeed();
         window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -7560,14 +7927,14 @@
 
     viewFeedBtn.addEventListener("click", () => {
       if (viewMode === "feed") return;
-      viewMode = "feed"; currentPage = 1;
+      viewMode = "feed"; resetFeedPagination();
       viewFeedBtn.classList.add("active"); viewGridBtn.classList.remove("active");
       syncGridSelectUI();
       renderFeed();
     });
     viewGridBtn.addEventListener("click", () => {
       if (viewMode === "grid") return;
-      viewMode = "grid"; currentPage = 1;
+      viewMode = "grid"; resetFeedPagination();
       viewGridBtn.classList.add("active"); viewFeedBtn.classList.remove("active");
       syncGridSelectUI();
       renderFeed();
@@ -7580,7 +7947,7 @@
         const nextFilter = chip.dataset.mediaFilter;
         if (mediaFilter === nextFilter) return;
         mediaFilter = nextFilter;
-        currentPage = 1;
+        resetFeedPagination();
         mediaFilterChips.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c === chip));
         renderFeed();
       });
@@ -7588,9 +7955,59 @@
     if (postSortSelect) {
       postSortSelect.addEventListener("change", () => {
         sortMode = postSortSelect.value || "newest";
-        currentPage = 1;
+        resetFeedPagination();
         renderFeed();
       });
+    }
+
+    function schedulePrefetchForNextPage() {
+      if (!lastComputedFeedState) return;
+      const { filtered, gridEntries, perPage, totalPages } = lastComputedFeedState;
+      const endP = isMobileFeedViewport() ? Math.max(currentPage, Math.min(mobileEndPage, totalPages)) : currentPage;
+      const nextP = endP + 1;
+      if (nextP > totalPages) return;
+
+      const start = (nextP - 1) * perPage;
+      const targetWidth = viewMode === "grid" ? 360 : 1080;
+      const urlsToPrefetch = [];
+
+      if (viewMode === "grid" && gridEntries) {
+        gridEntries.slice(start, start + 8).forEach(({ item }) => {
+          if (!item) return;
+          const m = detectMedia(item.url, item.type);
+          const candidate = m.type === "image" ? m.src : ((item.poster || "").trim() || m.autoPoster || "");
+          if (candidate) urlsToPrefetch.push(getOptimizedImageUrl(candidate, targetWidth));
+        });
+      } else {
+        filtered.slice(start, start + 6).forEach((post) => {
+          if (isPostEffectivelyHiddenForViewer(post)) return;
+          const vis = getVisiblePostItems(post, mediaFilter);
+          const first = vis[0] || getPostItems(post)[0];
+          if (!first) return;
+          const m = detectMedia(first.url, first.type);
+          const candidate = m.type === "image" ? m.src : ((first.poster || "").trim() || m.autoPoster || "");
+          if (candidate) urlsToPrefetch.push(getOptimizedImageUrl(candidate, targetWidth));
+        });
+      }
+      if (urlsToPrefetch.length) prefetchUrlsQuietly(urlsToPrefetch);
+    }
+
+    let mobileAutoAppendLock = false;
+    const mobileAutoAppendObserver = ("IntersectionObserver" in window && paginationBottom)
+      ? new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            if (!albumOpened || !isMobileFeedViewport() || (isAdmin && gridSelectMode)) return;
+            if (mobileAutoAppendLock || !lastComputedFeedState) return;
+            if (mobileEndPage >= lastComputedFeedState.totalPages) return;
+            mobileAutoAppendLock = true;
+            appendNextMobilePage();
+            setTimeout(() => { mobileAutoAppendLock = false; }, 260);
+          });
+        }, { rootMargin: "420px 0px" })
+      : null;
+    if (mobileAutoAppendObserver && paginationBottom) {
+      mobileAutoAppendObserver.observe(paginationBottom);
     }
 
     function renderFeed() {
@@ -7636,6 +8053,17 @@
       if (currentPage > totalPages) currentPage = totalPages;
       if (currentPage < 1) currentPage = 1;
 
+      const onMobile = isMobileFeedViewport();
+      if (onMobile) {
+        if (mobileEndPage < currentPage) mobileEndPage = currentPage;
+        if (mobileEndPage > totalPages) mobileEndPage = totalPages;
+      } else {
+        mobileEndPage = currentPage;
+      }
+      const endPage = onMobile ? mobileEndPage : currentPage;
+      lastRenderedTotalPages = totalPages;
+      lastComputedFeedState = { filtered, gridEntries, perPage, totalUnits, totalPages, exactNum };
+
       cleanupMediaInContainer(feedEl);
       feedEl.innerHTML = "";
       feedEl.classList.toggle("grid-mode", viewMode === "grid");
@@ -7646,27 +8074,37 @@
         return;
       }
 
-      const start = (currentPage - 1) * perPage;
       const frag = document.createDocumentFragment();
-      if (viewMode === "grid") {
-        if (gridEntries) {
-          gridEntries.slice(start, start + perPage).forEach(({ post, item }) => {
-            frag.appendChild(createGridTile(post, item, exactNum));
-          });
+      for (let pNum = currentPage; pNum <= endPage; pNum++) {
+        if (pNum > currentPage) {
+          const divider = document.createElement("div");
+          divider.className = "mobile-page-divider";
+          divider.innerHTML = `<span>Trang ${pNum} / ${totalPages}</span>`;
+          frag.appendChild(divider);
+        }
+        const pStart = (pNum - 1) * perPage;
+        const pEnd = pStart + perPage;
+        if (viewMode === "grid") {
+          if (gridEntries) {
+            gridEntries.slice(pStart, pEnd).forEach(({ post, item }) => {
+              frag.appendChild(createGridTile(post, item, exactNum));
+            });
+          } else {
+            filtered.slice(pStart, pEnd).forEach((post) => {
+              frag.appendChild(createGridTile(post, null, exactNum));
+            });
+          }
         } else {
-          filtered.slice(start, start + perPage).forEach((post) => {
-            frag.appendChild(createGridTile(post, null, exactNum));
+          filtered.slice(pStart, pEnd).forEach((post) => {
+            frag.appendChild(createPostCard(post, false, exactNum));
           });
         }
-      } else {
-        filtered.slice(start, start + perPage).forEach((post) => {
-          frag.appendChild(createPostCard(post, false, exactNum));
-        });
       }
       feedEl.appendChild(frag);
 
       renderPaginationBar(paginationTop, totalPages);
       renderPaginationBar(paginationBottom, totalPages);
+      schedulePrefetchForNextPage();
       if (activeDetailPostId) {
         if (!getPostById(activeDetailPostId)) closePostDetailModal();
         else updateDetailNavUI();
@@ -7720,7 +8158,12 @@
       const post = allPosts[idx];
 
       const targetPage = Math.floor(idx / POSTS_PER_PAGE_FEED) + 1;
-      if (currentPage !== targetPage || !document.getElementById(`post-${postId}`)) { currentPage = targetPage; renderFeed(); }
+      const isInRenderedRange = targetPage >= currentPage && targetPage <= mobileEndPage;
+      if (!isInRenderedRange || !document.getElementById(`post-${postId}`)) {
+        currentPage = targetPage;
+        mobileEndPage = targetPage;
+        renderFeed();
+      }
 
       // Nếu link chia sẻ trỏ thẳng tới một Ảnh / Video cụ thể (?p=...&m=...)
       if (mediaKey) {
@@ -8286,7 +8729,7 @@
 
     let searchFlashScrollTimer = null;
     postSearchInput.addEventListener("input", () => {
-      searchQuery = postSearchInput.value; currentPage = 1;
+      searchQuery = postSearchInput.value; resetFeedPagination();
       clearSearchBtn.classList.toggle("show", searchQuery.trim().length > 0);
       renderFeed();
       if (searchFlashScrollTimer) clearTimeout(searchFlashScrollTimer);
@@ -8303,7 +8746,7 @@
       }
     });
     clearSearchBtn.addEventListener("click", () => {
-      postSearchInput.value = ""; searchQuery = ""; currentPage = 1;
+      postSearchInput.value = ""; searchQuery = ""; resetFeedPagination();
       clearSearchBtn.classList.remove("show"); renderFeed();
     });
 
@@ -8886,6 +9329,7 @@
         const mTargetId = buildMediaTargetId(post.id, it.id);
         const media = detectMedia(it.url, it.type);
         const shortTag = formatItemShortTag(post, it);
+        const kindLabel = (media.type === "video" || media.type === "iframe") ? "Video" : "Ảnh";
         const isTargetFocus = scrollToItemKey && it.id === scrollToItemKey;
         const isNearFocus = focusIdx >= 0 && Math.abs(idx - focusIdx) <= 1;
 
@@ -8896,12 +9340,13 @@
         itemCard.innerHTML = `
           <div class="mms-item-top">
             <div class="mms-item-label-group">
-              <span>${escapeHtml(formatItemFullTitle(post, it))}</span>
+              <span class="mms-stt-pill">${escapeHtml(shortTag)}</span>
+              <span class="mms-kind-label">${kindLabel}</span>
               ${it.hidden && isAdmin ? `<span class="hidden-badge">Mục đang ẩn</span>` : ""}
             </div>
             <div class="mms-item-tools">
-              ${media.type === "image" ? `<button type="button" class="mini-btn" data-zoom-only-src="${escapeHtml(media.src)}" data-zoom-only-title="${escapeHtml(formatItemFullTitle(post, it))}">Phóng to</button>` : ""}
-              ${isAdmin ? `<button type="button" class="mini-btn" data-item-menu="${post.id}|${it.slotIdx}|${it.id}">&#8942;</button>` : ""}
+              ${media.type === "image" ? `<button type="button" class="mms-tool-btn" data-zoom-only-src="${escapeHtml(media.src)}" data-zoom-only-title="${escapeHtml(formatItemFullTitle(post, it))}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Phóng to</span></button>` : ""}
+              ${isAdmin ? `<button type="button" class="mms-tool-btn icon-only" data-item-menu="${post.id}|${it.slotIdx}|${it.id}" title="Tùy chọn mục">&#8942;</button>` : ""}
             </div>
           </div>
           <div class="mms-item-media"></div>
@@ -8919,7 +9364,7 @@
           vid.src = previewUrl;
           videoAutoPauseObserver.observe(vid);
           mediaWrap.appendChild(vid);
-          bindVideoWithLoader(mediaWrap, vid, { label: `Đang tải video ${shortTag}...`, compact: true });
+          bindVideoWithLoader(mediaWrap, vid, { label: `Đang tải video ${shortTag}...`, compact: false });
         } else if (media.type === "iframe") {
           mediaWrap.innerHTML = `<div class="iframe-wrap" style="width:100%;"><iframe loading="lazy" src="${escapeHtml(media.src)}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>`;
           const ifWrap = mediaWrap.querySelector(".iframe-wrap");
@@ -8946,7 +9391,7 @@
           bindImageWithLoader(mediaWrap, im, {
             kind: "image",
             label: `Đang tải ảnh ${shortTag}...`,
-            compact: true,
+            compact: false,
             fallbackSrc: media.src,
             onFatalError: () => {
               mediaWrap.innerHTML = "";
@@ -9879,13 +10324,24 @@
 
     // ===== TƯƠNG TÁC BÀI VIẾT & MỤC PHƯƠNG TIỆN =====
     async function handlePostInteractionClick(e) {
+      const detailNavBtn = e.target.closest("[data-detail-nav-delta]");
+      if (detailNavBtn && !detailNavBtn.disabled) {
+        e.stopPropagation();
+        navigateDetailModal(parseInt(detailNavBtn.dataset.detailNavDelta || "0", 10));
+        return;
+      }
+
       const selectTile = e.target.closest("[data-toggle-select-post]");
       if (selectTile && isAdmin && gridSelectMode) {
         const pid = selectTile.dataset.toggleSelectPost;
-        if (selectedGridPostIds.has(pid)) selectedGridPostIds.delete(pid);
-        else selectedGridPostIds.add(pid);
+        if (selectedGridPostIds.has(pid)) {
+          selectedGridPostIds.delete(pid);
+          selectTile.classList.remove("is-selected");
+        } else {
+          selectedGridPostIds.add(pid);
+          selectTile.classList.add("is-selected");
+        }
         syncGridSelectUI();
-        renderFeed();
         return;
       }
 
@@ -11486,7 +11942,7 @@
             opt.classList.toggle("active", opt.dataset.modeOpt === "separate");
           });
           updatePostModePreviewHint();
-          adminModal.classList.remove("open"); currentPage = 1;
+          adminModal.classList.remove("open"); resetFeedPagination();
 
           const titlePreview = createdCodes.map((c) => `Bài đăng test ${c}`).join(", ");
           showToast(`Đã đăng: ${titlePreview} (${isTestPublic ? "Công khai" : "Đang ẩn"})!`);
@@ -11558,7 +12014,7 @@
           opt.classList.toggle("active", opt.dataset.modeOpt === "separate");
         });
         updatePostModePreviewHint();
-        adminModal.classList.remove("open"); currentPage = 1;
+        adminModal.classList.remove("open"); resetFeedPagination();
 
         const toastText = isMergedPost
           ? `Đã đăng bài gộp: Bài đăng ${startNumber} - ${endNumber} (${links.length} mục)!`
